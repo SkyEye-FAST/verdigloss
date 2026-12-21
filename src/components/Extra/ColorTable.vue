@@ -1,23 +1,27 @@
 <template>
   <div class="page-content">
-    <h1 class="page-title" :class="currentLang.toLowerCase()">
-      {{ $t('table.colors.title') }}
-    </h1>
-    <p class="updated-at">
-      {{ $t('table.colors.updated', { date: colorDataset.updatedAt }) }}
-    </p>
-    <TableSectionNav />
-    <fieldset class="color-variants">
-      <legend>{{ $t('table.colors.variants') }}</legend>
-      <label class="interactive-control">
-        <input type="checkbox" v-model="showKoreanMixed" />
-        {{ $t('table.colors.show_korean_mixed') }}
-      </label>
-      <label class="interactive-control">
-        <input type="checkbox" v-model="showChuNom" />
-        {{ $t('table.colors.show_chu_nom') }}
-      </label>
-    </fieldset>
+    <header class="color-header">
+      <div class="color-header__title-row">
+        <h1 class="page-title" :class="currentLang.toLowerCase()">
+          {{ $t('table.colors.title') }}
+        </h1>
+        <p class="updated-at">
+          {{ $t('table.colors.updated', { date: colorDataset.updatedAt }) }}
+        </p>
+      </div>
+      <TableSectionNav class="color-header__sections" />
+      <fieldset class="color-variants">
+        <legend>{{ $t('table.colors.variants') }}</legend>
+        <label class="interactive-control">
+          <input type="checkbox" v-model="showKoreanMixed" />
+          {{ $t('table.colors.show_korean_mixed') }}
+        </label>
+        <label class="interactive-control">
+          <input type="checkbox" v-model="showChuNom" />
+          {{ $t('table.colors.show_chu_nom') }}
+        </label>
+      </fieldset>
+    </header>
     <div
       v-if="!isCompactLayout"
       class="table-wrapper"
@@ -25,7 +29,7 @@
       tabindex="0"
       :aria-label="$t('table.colors.region')"
     >
-      <table :style="{ width: `${13 + colorLanguages.length * 10}rem` }">
+      <table :style="{ minWidth: `${13 + colorLanguages.length * 8.5}rem` }">
         <caption>
           {{
             $t('table.colors.caption')
@@ -162,6 +166,24 @@ function translationFor(color: ColorRow, language: ColorLanguageCode) {
   padding: var(--space-6) 0 var(--space-8);
 }
 
+.color-header {
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.color-header__title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+  padding-bottom: var(--space-4);
+}
+
+.color-header__sections {
+  padding-bottom: var(--space-3);
+}
+
 .page-title {
   margin: 0;
   font: 700 clamp(1.75rem, 4vw, 2.75rem)/1.1 var(--serif-font);
@@ -169,27 +191,24 @@ function translationFor(color: ColorRow, language: ColorLanguageCode) {
 }
 
 .updated-at {
-  margin: var(--space-2) 0 var(--space-4);
+  margin: 0;
   color: var(--muted);
 }
 
 .color-variants {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-4);
-  margin: 0 0 var(--space-4);
-  padding: var(--space-4) 0;
+  align-items: center;
+  gap: 0 var(--space-4);
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 var(--space-3);
   border: 0;
-  border-block: 1px solid var(--border);
 }
 
-.page-content :deep(.table-section-nav) {
-  width: 100%;
-  margin-bottom: var(--space-4);
-}
-
+/* A floated legend joins the flex row, so the group label sits inline with its options. */
 .color-variants legend {
-  width: 100%;
+  float: left;
   padding: 0;
   color: var(--text-secondary);
   font-weight: 700;
@@ -210,8 +229,7 @@ function translationFor(color: ColorRow, language: ColorLanguageCode) {
 }
 
 .table-wrapper {
-  width: fit-content;
-  max-width: 100%;
+  width: 100%;
   margin: 0 auto;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
@@ -220,15 +238,11 @@ function translationFor(color: ColorRow, language: ColorLanguageCode) {
 }
 
 .table-wrapper table {
-  min-width: 100%;
+  width: 100%;
   border-collapse: separate;
   border-spacing: 0;
   table-layout: fixed;
   font-size: 0.86rem;
-}
-
-.table-wrapper col {
-  width: 10rem;
 }
 
 .table-wrapper .key-column-track {
@@ -262,7 +276,14 @@ function translationFor(color: ColorRow, language: ColorLanguageCode) {
 }
 
 .table-wrapper .key-column {
+  position: sticky;
+  z-index: 2;
+  left: 0;
   border-right-color: var(--border-strong);
+}
+
+.table-wrapper thead .key-column {
+  z-index: 4;
 }
 
 .table-wrapper tr:nth-child(even) > * {
