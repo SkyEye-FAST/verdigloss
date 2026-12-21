@@ -1,20 +1,6 @@
 <template>
   <div ref="root" class="language-selector relative z-20 min-w-0 w-full max-w-full">
     <span :id="labelId" class="sr-only">{{ resolvedLabel }}</span>
-    <span :id="descriptionId" class="sr-only">
-      <template v-if="selectedOptions.length">
-        <template v-for="(option, index) in selectedOptions" :key="option.value">
-          <span
-            :lang="summaryMode === 'labels' ? option.htmlLang : undefined"
-            :class="summaryMode === 'labels' ? [option.value.replace(/_/, '-'), 'sans'] : undefined"
-            >{{ summaryMode === 'codes' ? option.value : option.label }}</span
-          ><span v-if="index < selectedOptions.length - 1">{{
-            $t('language_selector.list_separator')
-          }}</span>
-        </template>
-      </template>
-      <template v-else>{{ resolvedPlaceholder }}</template>
-    </span>
     <button
       ref="trigger"
       :id="id"
@@ -22,12 +8,11 @@
       type="button"
       :aria-expanded="isOpen"
       :aria-controls="isOpen ? popupId : undefined"
-      :aria-labelledby="labelId"
-      :aria-describedby="descriptionId"
+      :aria-labelledby="`${labelId} ${summaryId}`"
       @click="toggleDropdown"
       @keydown.escape.stop.prevent="closeAndRestoreFocus"
     >
-      <span class="language-selector__summary flex min-w-0 flex-1 flex-wrap gap-1">
+      <span :id="summaryId" class="language-selector__summary flex min-w-0 flex-1 flex-wrap gap-1">
         <template v-if="selectedOptions.length">
           <span
             v-for="option in selectedOptions"
@@ -131,7 +116,7 @@ const isOpen = ref(false)
 const instanceId = useId()
 const popupId = `language-selector-${instanceId}`
 const labelId = `language-selector-label-${instanceId}`
-const descriptionId = `language-selector-description-${instanceId}`
+const summaryId = `language-selector-summary-${instanceId}`
 const resolvedLabel = computed(() => props.label ?? t('language_selector.selected'))
 const resolvedPlaceholder = computed(() => props.placeholder ?? t('language_selector.choose'))
 const selectedOptions = computed(() =>

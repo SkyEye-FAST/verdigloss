@@ -39,25 +39,13 @@
         <button
           class="utility-button interactive-control"
           type="button"
-          :aria-label="
-            mode === 'system'
-              ? $t('app.theme.use_dark')
-              : mode === 'dark'
-                ? $t('app.theme.use_light')
-                : $t('app.theme.use_system')
-          "
+          :aria-label="`${themeLabel}: ${themeActionLabel}`"
           @click="cycleTheme"
         >
           <i-material-symbols-brightness-auto v-if="mode === 'system'" aria-hidden="true" />
           <i-material-symbols-dark-mode v-else-if="isDarkMode" aria-hidden="true" />
           <i-material-symbols-light-mode v-else aria-hidden="true" />
-          <span class="utility-button__label">{{
-            mode === 'system'
-              ? $t('app.theme.system')
-              : isDarkMode
-                ? $t('app.theme.dark')
-                : $t('app.theme.light')
-          }}</span>
+          <span class="utility-button__label">{{ themeLabel }}</span>
         </button>
         <button
           class="utility-button interactive-control"
@@ -104,12 +92,14 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
 import { useDarkMode } from '@/composables/useDarkMode'
 import { useTranslationFont } from '@/composables/useTranslationFont'
 
+const { t } = useI18n()
 const route = useRoute()
 const mainContent = ref<HTMLElement | null>(null)
 const hasRenderedRoute = ref(false)
@@ -119,6 +109,20 @@ const handleRouteMounted = () => {
   if (shouldMoveFocus) mainContent.value?.focus({ preventScroll: true })
 }
 const { mode, isDarkMode, setMode } = useDarkMode()
+const themeLabel = computed(() =>
+  mode.value === 'system'
+    ? t('app.theme.system')
+    : isDarkMode.value
+      ? t('app.theme.dark')
+      : t('app.theme.light'),
+)
+const themeActionLabel = computed(() =>
+  mode.value === 'system'
+    ? t('app.theme.use_dark')
+    : mode.value === 'dark'
+      ? t('app.theme.use_light')
+      : t('app.theme.use_system'),
+)
 
 function cycleTheme() {
   setMode(mode.value === 'system' ? 'dark' : mode.value === 'dark' ? 'light' : 'system')
