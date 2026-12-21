@@ -204,6 +204,7 @@
       "all_rows": "All filtered rows",
       "current_page": "Current page",
       "label": "Export",
+      "scope": "Rows to export",
       "started_all": "{format} export started for all filtered rows.",
       "started_page": "{format} export started for the current page."
     },

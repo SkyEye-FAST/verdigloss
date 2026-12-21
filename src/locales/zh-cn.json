@@ -204,6 +204,7 @@
       "all_rows": "所有筛选结果",
       "current_page": "当前页",
       "label": "导出",
+      "scope": "导出范围",
       "started_all": "已开始导出所有筛选结果的 {format} 文件。",
       "started_page": "已开始导出当前页的 {format} 文件。"
     },

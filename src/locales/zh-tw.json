@@ -204,6 +204,7 @@
       "all_rows": "所有篩選結果",
       "current_page": "目前頁面",
       "label": "匯出",
+      "scope": "匯出範圍",
       "started_all": "已開始匯出所有篩選結果的 {format} 檔案。",
       "started_page": "已開始匯出目前頁面的 {format} 檔案。"
     },

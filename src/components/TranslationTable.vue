@@ -8,28 +8,33 @@
       :minecraft-version="minecraftVersion"
       :languages="tableLanguages"
       v-model:download-all-data="downloadAllData"
+      :export-feedback="exportFeedback"
       @download="handleDownload"
     />
-    <TableSectionNav />
 
     <div v-if="loading" class="loading-container" role="status" aria-live="polite">
       <div class="loading-spinner" aria-hidden="true"></div>
       <p>{{ $t('table.loading') }}</p>
     </div>
     <template v-if="!loading">
-      <Pagination
-        v-if="usePagination"
-        v-model:current-page="currentPage"
-        :total-items="filteredTableData.length"
-        :items-per-page="itemsPerPage"
-        :show-info="true"
-        position="top"
-      />
+      <div ref="resultsBar" class="results-bar">
+        <p class="results-count">
+          {{ $t('table.pagination.total_rows') }}{{ filteredTableData.length }}
+        </p>
+        <Pagination
+          v-if="usePagination"
+          v-model:current-page="currentPage"
+          :total-items="filteredTableData.length"
+          :items-per-page="itemsPerPage"
+          position="top"
+        />
+      </div>
 
       <p class="sr-only" aria-live="polite">{{ tableStatus }}</p>
 
       <div
         v-if="!isCompactLayout"
+        ref="tableWrapper"
         class="table-wrapper"
         role="region"
         tabindex="0"
@@ -126,18 +131,14 @@
           {{ $t('table.empty') }}
         </p>
       </Transition>
-      <Transition name="motion-status">
-        <p v-if="exportFeedback" class="export-feedback" role="status" aria-live="polite">
-          {{ exportFeedback }}
-        </p>
-      </Transition>
-
       <Pagination
-        v-if="usePagination"
-        v-model:current-page="currentPage"
+        v-if="usePagination && filteredTableData.length"
+        class="table-pagination-bottom"
+        :current-page="currentPage"
         :total-items="filteredTableData.length"
         :items-per-page="itemsPerPage"
         position="bottom"
+        @update:current-page="goToPageFromBottom"
       />
     </template>
   </div>
@@ -145,7 +146,7 @@
 
 <script setup lang="ts">
 import { useMediaQuery } from '@vueuse/core'
-import { computed, ref, watch } from 'vue'
+import { computed, nextTick, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import mcVersion from '@/assets/mc_lang/version.txt?raw'
@@ -162,7 +163,6 @@ import { readBooleanPreference, readLanguageList, writeStoredValue } from '@/uti
 
 import Header from './Table/TableHeader.vue'
 import Pagination from './Table/TablePagination.vue'
-import TableSectionNav from './Table/TableSectionNav.vue'
 
 const minecraftVersion = ref(mcVersion)
 const { t } = useI18n()
@@ -191,6 +191,9 @@ const loading = ref(true)
 const usePagination = ref(true)
 const downloadAllData = ref(readBooleanPreference('table:downloadAllData', true))
 const exportFeedback = ref('')
+let exportFeedbackTimer: number | undefined
+const tableWrapper = ref<HTMLElement | null>(null)
+const resultsBar = ref<HTMLElement | null>(null)
 
 const displayLanguages = computed(() => {
   return languages.filter((lang) => selectedLanguages.value.includes(lang))
@@ -251,9 +254,21 @@ watch([filteredKeys, usePagination], () => {
     ? clampPage(currentPage.value, filteredKeys.value.length, itemsPerPage.value)
     : 1
 })
-watch(itemsPerPage, () => {
+watch([itemsPerPage, searchQuery], () => {
   currentPage.value = 1
 })
+// A new page starts at its first row instead of inheriting the previous page's scroll position.
+watch(currentPage, async () => {
+  await nextTick()
+  if (tableWrapper.value) tableWrapper.value.scrollTop = 0
+})
+
+/** The bottom pagination brings the reader back to the start of the new page. */
+async function goToPageFromBottom(page: number) {
+  currentPage.value = page
+  await nextTick()
+  resultsBar.value?.scrollIntoView({ block: 'start' })
+}
 
 const {
   downloadTsv,
@@ -285,7 +300,10 @@ function handleDownload({ type, all }: { type: string; all: boolean }) {
   exportFeedback.value = t(all ? 'table.export.started_all' : 'table.export.started_page', {
     format: type.toUpperCase(),
   })
+  window.clearTimeout(exportFeedbackTimer)
+  exportFeedbackTimer = window.setTimeout(() => (exportFeedback.value = ''), 6000)
 }
+onUnmounted(() => window.clearTimeout(exportFeedbackTimer))
 
 let loadRevision = 0
 watch(
@@ -326,6 +344,27 @@ watch(
   border-top-color: var(--accent);
   border-radius: 50%;
   animation: spin var(--motion-spinner) linear infinite;
+}
+
+.results-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  width: min(calc(100% - 2rem), var(--content-max));
+  margin: 0 auto var(--space-3);
+  scroll-margin-top: calc(var(--app-bar-offset) + var(--space-3));
+}
+
+.results-count {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.table-pagination-bottom {
+  margin: var(--space-5) auto;
 }
 
 .table-wrapper {
@@ -496,14 +535,6 @@ watch(
   text-align: center;
 }
 
-.export-feedback {
-  min-height: 1.5rem;
-  width: min(calc(100% - 2rem), var(--content-max));
-  margin: var(--space-3) auto 0;
-  color: var(--success);
-  font-size: 0.9rem;
-}
-
 @keyframes spin {
   to {
     transform: rotate(360deg);
@@ -513,6 +544,19 @@ watch(
 @media (max-width: 800px) {
   .translation-table {
     --app-bar-offset: 56px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .results-bar {
+    flex-direction: column;
+    justify-content: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .results-bar {
+    width: min(calc(100% - 1rem), var(--content-max));
   }
 }
 

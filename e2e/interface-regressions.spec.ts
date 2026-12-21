@@ -253,6 +253,34 @@ test('Simplified Chinese interface contains no known hardcoded English controls'
   await expect(page.locator('#query-lang option:checked')).toHaveText('简体中文 (中国大陆)')
 })
 
+test('restarts table paging for new searches and offers an explicit export scope', async ({
+  page,
+}) => {
+  await page.goto('/table')
+  await expect(page.getByTestId('translation-row').first()).toBeVisible()
+  const bottomPagination = page.getByRole('navigation', { name: 'Table pagination after results' })
+  await bottomPagination.getByRole('button', { name: 'Next page' }).click()
+  await expect(bottomPagination.locator('[aria-current="page"]')).toHaveText('2')
+  await expect(page.locator('.results-bar')).toBeInViewport()
+
+  await page.getByRole('searchbox').fill('advancements')
+  await expect(bottomPagination.locator('[aria-current="page"]')).toHaveText('1')
+
+  await page.locator('summary').filter({ hasText: 'Export' }).click()
+  await expect(page.getByRole('radio', { name: 'All filtered rows' })).toBeChecked()
+  await page.getByRole('radio', { name: 'Current page' }).check()
+  const download = page.waitForEvent('download')
+  await page.getByRole('button', { name: 'CSV', exact: true }).click()
+  await download
+  await expect(page.getByRole('status').filter({ hasText: 'for the current page' })).toBeVisible()
+
+  await page.getByRole('searchbox').fill('advancements.end')
+  await page.getByRole('checkbox', { name: 'Use pagination' }).uncheck()
+  await page.locator('summary').filter({ hasText: 'Export' }).click()
+  await expect(page.getByRole('button', { name: 'CSV', exact: true })).toBeVisible()
+  await expect(page.getByRole('radio', { name: 'Current page' })).toHaveCount(0)
+})
+
 test('keeps the query language list inside the viewport', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === 'landscape')
   await page.goto('/')

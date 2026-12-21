@@ -1,12 +1,9 @@
 <template>
   <nav
-    class="pagination-controls grid w-full justify-items-center gap-[0.65rem] mx-auto my-[var(--space-5)] [width:min(100%,var(--content-max))] max-[560px]:my-[var(--space-3)] max-[560px]:[&.pagination-controls--top_.pagination-buttons]:hidden"
+    class="pagination-controls flex justify-center max-[560px]:[&.pagination-controls--top]:hidden"
     :class="`pagination-controls--${position}`"
     :aria-label="navigationLabel"
   >
-    <p v-if="showInfo" class="m-0 text-[0.9rem] text-muted">
-      {{ $t('table.pagination.total_rows') }}{{ totalItems }}
-    </p>
     <p class="sr-only">
       {{
         $t('table.pagination.current', {
@@ -78,7 +75,6 @@ const props = defineProps<{
   currentPage: number
   totalItems: number
   itemsPerPage: number
-  showInfo?: boolean
   position?: 'top' | 'bottom'
 }>()
 const emit = defineEmits<{ 'update:currentPage': [page: number] }>()
