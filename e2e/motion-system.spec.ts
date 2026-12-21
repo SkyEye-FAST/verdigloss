@@ -60,7 +60,7 @@ test('advances a question without replacing the answer input and uses transform 
   await expect(input).toBeVisible()
   await expect(page.locator('.progress-fill')).toHaveAttribute('style', /scaleX\(/)
 
-  while (await page.locator('.quiz-hint-btn').isVisible()) {
+  while (await page.locator('.quiz-hint-btn').isEnabled()) {
     await page.locator('.quiz-hint-btn').click()
   }
   await page.locator('.quiz-skip-btn').click()

@@ -114,7 +114,7 @@ test('quiz portal and deterministic active quiz handle invalid and completed rou
   await page.locator('.quiz-input').fill(answerForQuizKey(questionKey!))
   await expect(page.locator('.quiz-progress')).toHaveText('2 / 10')
   for (let index = 2; index <= 10; index += 1) {
-    while (await page.getByRole('button', { name: 'Hint' }).isVisible()) {
+    while (await page.getByRole('button', { name: 'Hint' }).isEnabled()) {
       await page.getByRole('button', { name: 'Hint' }).click()
     }
     await page.getByRole('button', { name: 'Skip' }).click()

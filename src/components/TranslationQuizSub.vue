@@ -64,7 +64,7 @@
                     rating: currentQuestion.rating.toFixed(2),
                   })
                 }}</span>
-                <span aria-hidden="true" style="font-size: smaller; margin-right: 20px">
+                <span class="rating-stars" aria-hidden="true">
                   <span v-for="i in fullStars" :key="i">
                     <i-material-symbols-star aria-hidden="true" />
                   </span>
@@ -153,6 +153,9 @@
           :lang="targetLanguage.htmlLang"
           :placeholder="$t('quiz.answer_placeholder')"
           type="text"
+          autocapitalize="none"
+          autocorrect="off"
+          spellcheck="false"
           @input="onInput"
           @compositionstart="onCompositionStart"
           @compositionend="onCompositionEnd"
@@ -161,19 +164,18 @@
 
       <div class="quiz-controls" v-if="!loadingQuestions && !showSummary && !routeError">
         <button
-          v-if="canHint"
           class="quiz-hint-btn interactive-control"
           type="button"
+          :disabled="!canHint || isLocked"
           @click="showHint"
         >
           {{ $t('quiz.hint') }}
         </button>
         <button
-          v-if="canSkip"
           class="quiz-skip-btn interactive-control"
           type="button"
-          @click="skipQuestion"
           :disabled="isLocked"
+          @click="skipQuestion"
         >
           {{ $t('quiz.skip') }}
         </button>
@@ -200,6 +202,49 @@
               $t('quiz.summary.score', { score: totalScore.toFixed(2) })
             }}</span>
           </div>
+        </div>
+        <div class="quiz-summary-buttons">
+          <button class="button interactive-control" type="button" @click="restartQuiz">
+            {{ $t('quiz.restart') }}
+          </button>
+          <button class="button interactive-control" type="button" @click="returnToPortal">
+            {{ $t('quiz.return') }}
+          </button>
+        </div>
+        <div class="quiz-share">
+          <div class="quiz-code-container">
+            <code class="quiz-code">{{ quizCode }}</code>
+            <span class="quiz-code-actions">
+              <button
+                class="interactive-control"
+                type="button"
+                :aria-label="
+                  isCopied ? $t('quiz.feedback.code_copied') : $t('quiz.actions.copy_code')
+                "
+                @click="copyCode"
+              >
+                <Transition name="motion-icon" mode="out-in">
+                  <i-material-symbols-check v-if="isCopied" key="check" aria-hidden="true" />
+                  <i-material-symbols-content-copy v-else key="copy" aria-hidden="true" />
+                </Transition>
+              </button>
+              <button
+                v-if="canShare"
+                class="interactive-control"
+                type="button"
+                :aria-label="$t('quiz.actions.share_result')"
+                @click="shareResult"
+              >
+                <i-material-symbols-share aria-hidden="true" />
+              </button>
+            </span>
+          </div>
+          <p class="quiz-feedback" aria-live="polite">
+            {{ isCopied ? $t('quiz.feedback.code_copied') : '' }}
+          </p>
+          <p v-if="actionError" role="alert" class="quiz-route-error">
+            {{ actionError }}
+          </p>
         </div>
         <div
           class="quiz-summary-table-wrapper"
@@ -249,47 +294,6 @@
               </tr>
             </tbody>
           </table>
-        </div>
-        <div class="quiz-code-container">
-          <code class="quiz-code">{{ quizCode }}</code>
-          <span class="quiz-code-actions">
-            <button
-              class="interactive-control"
-              type="button"
-              :aria-label="
-                isCopied ? $t('quiz.feedback.code_copied') : $t('quiz.actions.copy_code')
-              "
-              @click="copyCode"
-            >
-              <Transition name="motion-icon" mode="out-in">
-                <i-material-symbols-check v-if="isCopied" key="check" aria-hidden="true" />
-                <i-material-symbols-content-copy v-else key="copy" aria-hidden="true" />
-              </Transition>
-            </button>
-            <button
-              v-if="canShare"
-              class="interactive-control"
-              type="button"
-              :aria-label="$t('quiz.actions.share_result')"
-              @click="shareResult"
-            >
-              <i-material-symbols-share aria-hidden="true" />
-            </button>
-          </span>
-        </div>
-        <p class="quiz-feedback" aria-live="polite">
-          {{ isCopied ? $t('quiz.feedback.code_copied') : '' }}
-        </p>
-        <p v-if="actionError" role="alert" class="quiz-route-error">
-          {{ actionError }}
-        </p>
-        <div class="quiz-summary-buttons">
-          <button class="button interactive-control" type="button" @click="restartQuiz">
-            {{ $t('quiz.restart') }}
-          </button>
-          <button class="button interactive-control" type="button" @click="returnToPortal">
-            {{ $t('quiz.return') }}
-          </button>
         </div>
       </div>
     </div>
@@ -460,7 +464,6 @@ const canHint = computed(
       (box) => box.state !== 'correct' && box.state !== 'hinted' && box.state !== 'hinted-correct',
     ).length > 1,
 )
-const canSkip = computed(() => !showSummary.value && !canHint.value)
 const canShare = computed(() => typeof navigator !== 'undefined' && !!navigator.share)
 
 const fullStars = computed(() => Math.floor(currentQuestion.value?.rating || 0))
@@ -831,10 +834,9 @@ onUnmounted(() => {
   gap: var(--space-2);
 }
 
-.rating > span:first-child {
+.rating-stars {
   display: inline-flex;
-  margin-right: 0 !important;
-  color: var(--warning);
+  font-size: smaller;
 }
 
 .quiz-boxes {
@@ -945,6 +947,7 @@ onUnmounted(() => {
 
 .quiz-controls {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
 }
 
@@ -978,7 +981,10 @@ onUnmounted(() => {
   justify-items: center;
   gap: var(--space-4);
   width: 100%;
-  scroll-margin-top: calc(var(--app-bar-offset) + var(--space-3));
+}
+
+.quiz-summary .quiz-title {
+  scroll-margin-top: calc(var(--app-bar-offset) + var(--space-6));
 }
 
 .summary-statistics {
@@ -998,8 +1004,7 @@ onUnmounted(() => {
 
 .quiz-summary-table-wrapper {
   width: 100%;
-  max-height: min(55dvh, 34rem);
-  overflow: auto;
+  overflow-x: auto;
   border: 1px solid var(--border);
   background: var(--surface);
 }
@@ -1056,11 +1061,18 @@ onUnmounted(() => {
   font-weight: 700;
 }
 
+.quiz-share {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  width: min(100%, 48rem);
+}
+
 .quiz-code-container {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: var(--space-2);
-  width: min(100%, 48rem);
+  width: 100%;
   padding: var(--space-3);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -1158,10 +1170,6 @@ onUnmounted(() => {
     inline-size: 2.5rem;
     block-size: 2.7rem;
     font-size: 1.2rem;
-  }
-
-  .quiz-summary-table-wrapper {
-    max-height: 65dvh;
   }
 }
 

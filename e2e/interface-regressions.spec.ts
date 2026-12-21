@@ -130,7 +130,7 @@ test('captures every repaired surface without layout regressions', async ({ page
   await capture(page, screenshot('active-quiz'))
 
   for (let question = 0; question < 10; question += 1) {
-    while (await page.getByRole('button', { name: 'Hint' }).isVisible()) {
+    while (await page.getByRole('button', { name: 'Hint' }).isEnabled()) {
       await page.getByRole('button', { name: 'Hint' }).click()
     }
     if (await page.getByRole('button', { name: 'Skip' }).isVisible()) {
@@ -251,6 +251,27 @@ test('Simplified Chinese interface contains no known hardcoded English controls'
   await expect(page.locator('.quiz-description')).not.toContainText('Choose a target language')
   await expect(page.locator('#query-lang')).toHaveValue('zh_cn')
   await expect(page.locator('#query-lang option:checked')).toHaveText('简体中文 (中国大陆)')
+})
+
+test('keeps quiz hint and skip side by side in fixed positions', async ({ page }) => {
+  await page.goto(`/quiz/${deterministicQuizCode}?l=zh_cn&t=0`)
+  const hint = page.getByRole('button', { name: 'Hint' })
+  const skip = page.getByRole('button', { name: 'Skip' })
+  await expect(hint).toBeVisible()
+  await expect(skip).toBeEnabled()
+  const sideBySide = async () => {
+    const [hintBox, skipBox] = [(await hint.boundingBox())!, (await skip.boundingBox())!]
+    expect(Math.abs(hintBox.y - skipBox.y)).toBeLessThan(1)
+    expect(hintBox.x + hintBox.width).toBeLessThanOrEqual(skipBox.x)
+    return skipBox.width
+  }
+  const skipWidth = await sideBySide()
+  while (await hint.isEnabled()) await hint.click()
+  await expect(hint).toBeVisible()
+  await expect(hint).toBeDisabled()
+  expect(await sideBySide()).toBe(skipWidth)
+  await skip.click()
+  await expect(page.locator('.quiz-progress')).toHaveText('2 / 10')
 })
 
 test('restarts table paging for new searches and offers an explicit export scope', async ({

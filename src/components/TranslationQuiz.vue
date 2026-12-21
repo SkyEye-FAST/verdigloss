@@ -68,24 +68,30 @@
       <div class="quiz-separator">
         <span>{{ $t('quiz.or') }}</span>
       </div>
-      <div class="quiz-code-entry">
+      <form class="quiz-code-entry" @submit.prevent="startQuiz">
         <div class="quiz-input-group">
           <label class="sr-only" for="quiz-code">{{ $t('quiz.code_label') }}</label>
           <input
             v-model="inputCode"
             type="text"
             id="quiz-code"
+            name="code"
+            autocomplete="off"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="go"
             :placeholder="$t('quiz.code_placeholder')"
-            @keyup.enter="startQuiz"
+            @input="quizError = ''"
           />
-          <button class="quiz-enter-button interactive-control" type="button" @click="startQuiz">
+          <button class="quiz-enter-button interactive-control" type="submit">
             {{ $t('quiz.nav.enter') }}
           </button>
         </div>
         <Transition name="motion-status">
           <p v-if="quizError" role="alert" class="quiz-error">{{ quizError }}</p>
         </Transition>
-      </div>
+      </form>
     </section>
   </div>
 </template>
@@ -353,10 +359,6 @@ const startQuiz = () => {
 
   .quiz-title {
     font-size: clamp(1.9rem, 8vw, 2.4rem);
-  }
-
-  .quiz-input-group {
-    grid-template-columns: 1fr;
   }
 }
 
