@@ -252,3 +252,31 @@ test('Simplified Chinese interface contains no known hardcoded English controls'
   await expect(page.locator('#query-lang')).toHaveValue('zh_cn')
   await expect(page.locator('#query-lang option:checked')).toHaveText('简体中文 (中国大陆)')
 })
+
+test('keeps the query language list inside the viewport', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name === 'landscape')
+  await page.goto('/')
+  await page.getByRole('button', { name: /Selected languages/i }).click()
+  const popover = page.locator('.language-selector__popover')
+  await expect(popover).toBeVisible()
+  const viewport = page.viewportSize()!
+  await expect(async () => {
+    const box = (await popover.boundingBox())!
+    expect(box.y).toBeGreaterThanOrEqual(0)
+    expect(box.y + box.height).toBeLessThanOrEqual(viewport.height)
+  }).toPass()
+})
+
+test('tapping a query match on a narrow screen brings its translations into view', async ({
+  page,
+}) => {
+  test.skip(page.viewportSize()!.width > 800)
+  await page.goto('/')
+  const matches = page
+    .getByRole('radiogroup', { name: 'Select a translation key' })
+    .getByRole('radio')
+  await expect.poll(() => matches.count()).toBeGreaterThan(1)
+  await matches.first().click()
+  await expect(page.locator('.subtitle')).toHaveText(await matches.first().inputValue())
+  await expect(page.locator('#query-result-title')).toBeInViewport()
+})

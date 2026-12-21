@@ -12,6 +12,9 @@
           :aria-label="isSidebarOpen ? $t('query.controls.collapse') : $t('query.controls.expand')"
           @click="toggleSidebar"
         >
+          <span class="toggle-button__label" aria-hidden="true">{{
+            $t('query.controls.title')
+          }}</span>
           <i-material-symbols-chevron-left class="toggle-button__icon" aria-hidden="true" />
         </button>
         <Transition
@@ -28,112 +31,143 @@
             class="settings sans"
             :class="currentLang.toLowerCase()"
           >
-            <div class="form-container">
-              <FullLanguageFilesOption v-model="useFullLanguageFiles" />
-              <div class="input-group">
-                <label for="queryMode">
-                  <i-material-symbols-settings-outline class="label-icon" aria-hidden="true" />
-                  {{ $t('query.query_mode') }}
-                </label>
-                <SelectMenu
-                  id="queryMode"
-                  v-model="queryMode"
-                  :options="[
-                    { value: 'source', label: $t('query.query_modes.source') },
-                    { value: 'key', label: $t('query.query_modes.key') },
-                    {
-                      value: 'translation',
-                      label: $t('query.query_modes.translation'),
-                    },
-                  ]"
-                  @change="onQueryInput"
-                />
-              </div>
+            <h2 id="query-settings-title" class="settings-title">
+              {{ $t('query.controls.title') }}
+            </h2>
+            <div class="form-container" role="search" aria-labelledby="query-settings-title">
+              <div class="settings-group settings-group--search">
+                <div class="input-group">
+                  <label for="queryMode">
+                    <i-material-symbols-settings-outline class="label-icon" aria-hidden="true" />
+                    {{ $t('query.query_mode') }}
+                  </label>
+                  <SelectMenu
+                    id="queryMode"
+                    v-model="queryMode"
+                    :options="[
+                      { value: 'source', label: $t('query.query_modes.source') },
+                      { value: 'key', label: $t('query.query_modes.key') },
+                      {
+                        value: 'translation',
+                        label: $t('query.query_modes.translation'),
+                      },
+                    ]"
+                    @change="onQueryInput"
+                  />
+                </div>
 
-              <div class="input-group" v-show="queryMode === 'translation'">
-                <label for="queryLang">
-                  <i-material-symbols-language class="label-icon" aria-hidden="true" />
-                  {{ $t('query.query_lang') }}
-                </label>
-                <SelectMenu
-                  id="queryLang"
-                  class="font-mono"
-                  v-model="queryLang"
-                  :options="
-                    filteredLanguages.map((lang) => ({
-                      value: lang.code,
-                      label: lang.gameName,
-                      htmlLang: lang.htmlLang,
-                      typographyClass: lang.typographyClass,
-                    }))
-                  "
-                />
-              </div>
-
-              <div class="input-group">
-                <label for="queryContent">
-                  <i-material-symbols-search class="label-icon" aria-hidden="true" />
-                  {{ $t('query.query_content') }}
-                </label>
-                <input
-                  id="queryContent"
-                  v-model="queryContent"
-                  autocomplete="off"
-                  @input="onQueryInput"
-                />
-                <Transition name="motion-status">
-                  <p
-                    v-if="resultAnnouncement"
-                    class="result-count"
-                    role="status"
-                    aria-live="polite"
-                  >
-                    {{ resultAnnouncement }}
-                  </p>
-                </Transition>
-              </div>
-
-              <div class="input-group" v-show="availableKeys.length">
-                <label for="localeKey">
-                  <i-material-symbols-key class="label-icon" aria-hidden="true" />
-                  {{ $t('query.locale_key') }}
-                </label>
-                <select
-                  id="localeKey"
-                  v-model="localeKey"
-                  class="!font-mono"
-                  @change="selectKey(localeKey)"
-                >
-                  <option value="" disabled>
-                    {{ $t('query.locale_key') }}
-                  </option>
-                  <option v-for="key in availableKeys" :key="key" :value="key">
-                    {{ key }}
-                  </option>
-                </select>
-              </div>
-
-              <div class="input-group">
-                <label for="selectedLanguages">
-                  <i-material-symbols-language class="label-icon" aria-hidden="true" />
-                  {{ $t('query.select_languages') }}
-                </label>
-                <LanguageSelector
-                  id="selectedLanguages"
-                  class="font-mono"
-                  v-model="selectedLanguages"
-                  summary-mode="codes"
-                  :options="
-                    languages
-                      .filter((lang) => lang.code !== 'en_us')
-                      .map((lang) => ({
+                <div class="input-group" v-show="queryMode === 'translation'">
+                  <label for="queryLang">
+                    <i-material-symbols-language class="label-icon" aria-hidden="true" />
+                    {{ $t('query.query_lang') }}
+                  </label>
+                  <SelectMenu
+                    id="queryLang"
+                    class="font-mono"
+                    v-model="queryLang"
+                    :options="
+                      filteredLanguages.map((lang) => ({
                         value: lang.code,
                         label: lang.gameName,
                         htmlLang: lang.htmlLang,
+                        typographyClass: lang.typographyClass,
                       }))
-                  "
-                  @change="search"
-                />
+                    "
+                    @change="onQueryInput"
+                  />
+                </div>
+
+                <div class="input-group">
+                  <label for="queryContent">
+                    <i-material-symbols-search class="label-icon" aria-hidden="true" />
+                    {{ $t('query.query_content') }}
+                  </label>
+                  <input
+                    id="queryContent"
+                    v-model="queryContent"
+                    type="search"
+                    autocomplete="off"
+                    autocapitalize="none"
+                    autocorrect="off"
+                    spellcheck="false"
+                    enterkeyhint="search"
+                    aria-describedby="query-result-count"
+                    @input="onQueryInput"
+                    @keydown.enter="focusSelectedMatch"
+                  />
+                  <Transition name="motion-status">
+                    <p
+                      v-if="resultAnnouncement"
+                      id="query-result-count"
+                      class="result-count"
+                      role="status"
+                      aria-live="polite"
+                    >
+                      {{ resultAnnouncement }}
+                    </p>
+                  </Transition>
+                </div>
+
+                <div v-show="matches.length" class="input-group match-group">
+                  <span id="query-matches-label" class="match-group__label">
+                    <i-material-symbols-key class="label-icon" aria-hidden="true" />
+                    {{ $t('query.locale_key') }}
+                  </span>
+                  <div
+                    ref="matchList"
+                    class="match-list"
+                    role="radiogroup"
+                    aria-labelledby="query-matches-label"
+                    data-testid="query-matches"
+                  >
+                    <label v-for="match in matches" :key="match.key" class="match-option">
+                      <input
+                        v-model="localeKey"
+                        type="radio"
+                        name="query-match"
+                        :value="match.key"
+                        @click="onMatchClick"
+                        @change="selectKey(match.key)"
+                      />
+                      <span class="match-option__text">
+                        <span
+                          v-if="match.label"
+                          class="match-option__label"
+                          :class="[match.typographyClass, 'sans']"
+                          :lang="match.htmlLang"
+                          >{{ match.label }}</span
+                        >
+                        <code class="match-option__key">{{ match.key }}</code>
+                      </span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="settings-group settings-group--display">
+                <div class="input-group">
+                  <label for="selectedLanguages">
+                    <i-material-symbols-language class="label-icon" aria-hidden="true" />
+                    {{ $t('query.select_languages') }}
+                  </label>
+                  <LanguageSelector
+                    id="selectedLanguages"
+                    class="font-mono"
+                    v-model="selectedLanguages"
+                    summary-mode="codes"
+                    :options="
+                      languages
+                        .filter((lang) => lang.code !== 'en_us')
+                        .map((lang) => ({
+                          value: lang.code,
+                          label: lang.gameName,
+                          htmlLang: lang.htmlLang,
+                        }))
+                    "
+                    @change="search"
+                  />
+                </div>
+                <FullLanguageFilesOption v-model="useFullLanguageFiles" />
               </div>
             </div>
           </div>
@@ -143,8 +177,12 @@
         <Transition name="motion-status">
           <div v-if="error" class="error" role="alert">{{ error }}</div>
         </Transition>
+        <p v-if="!queryContent.trim() && !selectedTranslation" class="query-empty">
+          {{ $t('query.results.enter_query') }}
+        </p>
         <section
           v-if="selectedTranslation"
+          ref="resultSection"
           class="result-section"
           aria-labelledby="query-result-title"
         >
@@ -197,7 +235,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { useMediaQuery } from '@vueuse/core'
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
 import { useI18n } from 'vue-i18n'
 
@@ -205,7 +244,7 @@ import mcVersion from '@/assets/mc_lang/version.txt?raw'
 import { useDarkMode } from '@/composables/useDarkMode'
 import { useLocale } from '@/composables/useLocale'
 import { useTranslationData } from '@/composables/useTranslationData'
-import { type LanguageCode, languageList, languageRegistry } from '@/data/languages'
+import { type LanguageCode, languageByCode, languageList, languageRegistry } from '@/data/languages'
 import { getSearchIndex, type QueryMode } from '@/features/query/search-index'
 import {
   readLanguageList,
@@ -351,6 +390,46 @@ const availableKeys = computed(() => {
     .search(mode, queryContent.value, 100)
     .map((result) => result.key)
 })
+const matches = computed(() => {
+  const target =
+    queryMode.value === 'translation'
+      ? languageByCode[getLanguageCode(queryLang.value) ?? 'en_us']
+      : languageByCode.en_us
+  const labels = langFiles.value[target.code] ?? {}
+  return availableKeys.value.map((key) => ({
+    key,
+    label: labels[key] ?? '',
+    htmlLang: target.htmlLang,
+    typographyClass: target.typographyClass,
+  }))
+})
+const matchList = ref<HTMLElement | null>(null)
+
+function checkedMatch() {
+  return matchList.value?.querySelector<HTMLInputElement>('input:checked') ?? null
+}
+
+/** Enter in the query field moves keyboard focus into the matches, where arrow keys pick a key. */
+function focusSelectedMatch(event: KeyboardEvent) {
+  if (event.isComposing || event.keyCode === 229) return
+  const target = checkedMatch() ?? matchList.value?.querySelector<HTMLInputElement>('input')
+  if (!target) return
+  event.preventDefault()
+  target.focus()
+}
+
+/** Keeps a programmatically selected match visible without scrolling the page itself. */
+function revealCheckedMatch() {
+  const list = matchList.value
+  const option = checkedMatch()?.closest('label')
+  if (!list || !option) return
+  const top = option.offsetTop
+  const bottom = top + option.offsetHeight
+  if (top < list.scrollTop || bottom > list.scrollTop + list.clientHeight) {
+    list.scrollTop = Math.max(0, top - (list.clientHeight - option.offsetHeight) / 2)
+  }
+}
+
 const resultAnnouncement = computed(() => {
   if (error.value) return ''
   if (!queryContent.value.trim()) return ''
@@ -361,10 +440,31 @@ const resultAnnouncement = computed(() => {
   )
 })
 
-function selectKey(key: string) {
+const isCompactLayout = useMediaQuery('(max-width: 800px)')
+const resultSection = ref<HTMLElement | null>(null)
+let revealResultAfterSearch = false
+
+async function revealResult() {
+  revealResultAfterSearch = false
+  await nextTick()
+  resultSection.value?.scrollIntoView({ block: 'start' })
+}
+
+/** On phones the result sits below the controls, so tapping a match goes to its translations. */
+function onMatchClick(event: MouseEvent) {
+  // Keyboard selection (arrow keys, Space) reports detail 0 and keeps focus in the list.
+  if (event.detail === 0 || !isCompactLayout.value) return
+  revealResultAfterSearch = true
+  // Re-tapping the current match fires no change event.
+  if ((event.target as HTMLInputElement).value === selectedTranslation.value?.key)
+    void revealResult()
+}
+
+async function selectKey(key: string) {
   if (!key) return
   localeKey.value = key
-  void search()
+  await search()
+  if (revealResultAfterSearch) void revealResult()
 }
 
 const displayLanguages = computed(() => {
@@ -375,10 +475,6 @@ const filteredLanguages = computed(() => languages.filter((language) => language
 
 const toggleSidebar = () => {
   isSidebarOpen.value = !isSidebarOpen.value
-  document.documentElement.style.setProperty(
-    '--table-font-size',
-    isSidebarOpen.value ? '1.8vw' : '2.4vw',
-  )
 }
 
 const getCategoryFromKey = (key: string): string => {
@@ -575,12 +671,9 @@ watch(
   },
 )
 
-onMounted(async () => {
-  document.documentElement.style.setProperty(
-    '--table-font-size',
-    isSidebarOpen.value ? '1.8vw' : '2.4vw',
-  )
+watch([localeKey, matches], () => void nextTick(revealCheckedMatch), { flush: 'post' })
 
+onMounted(async () => {
   await ensureLanguages(['en_us', ...selectedLanguages.value, queryLang.value as LanguageCode])
   if (localeKey.value) {
     void search()
@@ -621,7 +714,7 @@ onMounted(async () => {
 }
 
 .settings {
-  padding: calc(var(--space-5) + var(--control-height)) var(--space-5) var(--space-5);
+  padding: var(--space-3) var(--space-5) var(--space-5);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   background: var(--surface);
@@ -629,10 +722,30 @@ onMounted(async () => {
   overflow: visible;
 }
 
-.form-container {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+.settings-title {
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height);
+  margin: 0 0 var(--space-3);
+  padding-right: calc(var(--control-height) + var(--space-2));
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.form-container,
+.settings-group {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-5);
+  min-width: 0;
+}
+
+.settings-group--display {
+  gap: var(--space-3);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border);
 }
 
 .input-group {
@@ -642,7 +755,8 @@ onMounted(async () => {
   min-width: 0;
 }
 
-.input-group label {
+.input-group > label,
+.match-group__label {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -656,8 +770,7 @@ onMounted(async () => {
   font-size: 1.25rem;
 }
 
-.input-group input,
-.input-group select {
+.input-group > input {
   width: 100%;
   min-width: 0;
   min-height: var(--control-height);
@@ -666,6 +779,70 @@ onMounted(async () => {
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--text);
+}
+
+.match-list {
+  position: relative;
+  max-height: min(18rem, 40dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+
+.match-option {
+  display: grid;
+  grid-template-columns: 1.125rem minmax(0, 1fr);
+  align-items: start;
+  gap: 0.65rem;
+  min-height: var(--control-height);
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.match-option:last-child {
+  border-bottom: 0;
+}
+
+.match-option:hover {
+  background: var(--surface-subtle);
+}
+
+.match-option:has(input:checked) {
+  background: var(--accent-soft);
+}
+
+.match-option input {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--accent);
+}
+
+.match-option__text {
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.match-option__label {
+  color: var(--text);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.match-option:has(input:checked) .match-option__label {
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
+.match-option__key {
+  color: var(--text-secondary);
+  font: 0.75rem/1.4 var(--monospace-font);
+  overflow-wrap: anywhere;
 }
 
 .toggle-button {
@@ -684,9 +861,13 @@ onMounted(async () => {
 }
 
 .toggle-button:not(.is-collapsed) {
-  top: var(--space-2);
-  right: var(--space-2);
+  top: var(--space-3);
+  right: var(--space-3);
   left: auto;
+}
+
+.toggle-button__label {
+  display: none;
 }
 
 .toggle-button__icon {
@@ -696,6 +877,48 @@ onMounted(async () => {
 
 .sidebar-collapsed .toggle-button__icon {
   transform: rotate(180deg);
+}
+
+/* The sticky panel never outgrows the viewport: the match list gives up height first. */
+@media (min-width: 801px) and (min-height: 501px) {
+  .settings {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 64px - 2 * var(--space-4));
+  }
+
+  .settings-title,
+  .settings-group--display,
+  .settings-group--search > .input-group:not(.match-group) {
+    flex-shrink: 0;
+  }
+
+  .form-container,
+  .settings-group--search,
+  .match-group {
+    flex: 0 1 auto;
+    min-height: 0;
+  }
+
+  .match-group {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .match-list {
+    flex: 0 1 auto;
+    min-height: 7.5rem;
+    max-height: none;
+  }
+}
+
+.query-empty {
+  width: min(100%, 58rem);
+  margin: 0 auto;
+  padding: var(--space-4);
+  border: 1px dashed var(--border-strong);
+  color: var(--muted);
+  text-align: center;
 }
 
 .main-content {
@@ -841,11 +1064,32 @@ onMounted(async () => {
     padding: var(--space-4);
   }
 
+  .settings-title {
+    display: none;
+  }
+
   .toggle-button {
     position: static;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
     width: 100%;
-    height: 40px;
+    height: var(--control-height);
     margin-bottom: var(--space-2);
+    font-weight: 700;
+  }
+
+  .toggle-button__label {
+    display: inline;
+  }
+
+  .match-list {
+    max-height: min(10.5rem, 30dvh);
+  }
+
+  .result-section {
+    scroll-margin-top: calc(56px + var(--space-3));
   }
 
   .toggle-button__icon {
@@ -880,6 +1124,12 @@ onMounted(async () => {
 
   .subtitle {
     font-size: clamp(0.98rem, 4vw, 1.08rem);
+  }
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .sidebar {
+    position: relative;
   }
 }
 

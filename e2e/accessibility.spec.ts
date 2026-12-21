@@ -31,7 +31,7 @@ test('supports skip navigation and restores focus after route changes', async ({
   }
 })
 
-test('uses native query selection and restores focus for custom popovers', async ({
+test('selects query matches with native radios and restores focus for custom popovers', async ({
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== 'desktop')
@@ -39,13 +39,16 @@ test('uses native query selection and restores focus for custom popovers', async
   await page.goto('/')
   await expect(page.locator('.result-count')).toContainText('matching translation key')
 
-  const keySelect = page.locator('#localeKey')
-  await expect(keySelect).toHaveJSProperty('tagName', 'SELECT')
-  await expect.poll(() => keySelect.locator('option').count()).toBeGreaterThan(1)
-  await keySelect.focus()
-  await keySelect.selectOption({ index: 1 })
-  await expect(keySelect).toBeFocused()
-  await expect(page.locator('.subtitle')).toContainText('.')
+  const matchGroup = page.getByRole('radiogroup', { name: 'Select a translation key' })
+  const matches = matchGroup.getByRole('radio')
+  await expect.poll(() => matches.count()).toBeGreaterThan(1)
+  await page.locator('#queryContent').press('Enter')
+  await expect(matchGroup.locator('input:checked')).toBeFocused()
+  await matches.first().focus()
+  await matches.first().press('ArrowDown')
+  await expect(matches.nth(1)).toBeChecked()
+  await expect(matches.nth(1)).toBeFocused()
+  await expect(page.locator('.subtitle')).toHaveText(await matches.nth(1).inputValue())
   await expectNoA11yViolations(page)
 
   const languageTrigger = page.getByRole('button', {

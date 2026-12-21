@@ -47,7 +47,8 @@
   "query": {
     "controls": {
       "collapse": "收起查询控件",
-      "expand": "展开查询控件"
+      "expand": "展开查询控件",
+      "title": "查询控件"
     },
     "error": {
       "missing_query_content": "请输入查询内容",

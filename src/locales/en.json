@@ -47,7 +47,8 @@
   "query": {
     "controls": {
       "collapse": "Collapse query controls",
-      "expand": "Expand query controls"
+      "expand": "Expand query controls",
+      "title": "Query controls"
     },
     "error": {
       "missing_query_content": "Please enter query content",

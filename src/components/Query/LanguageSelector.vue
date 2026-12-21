@@ -51,7 +51,9 @@
       <fieldset
         v-if="isOpen"
         :id="popupId"
-        class="language-selector__popover absolute z-[100] top-[calc(100%+0.35rem)] right-0 left-0 m-0 min-w-0 overflow-hidden rounded-[var(--radius-md)] border border-border-strong bg-surface-raised p-0 shadow-app-md max-[800px]:fixed max-[800px]:z-[110] max-[800px]:inset-[auto_var(--space-4)_calc(70px+var(--safe-bottom))] max-[800px]:w-auto max-[800px]:max-w-none"
+        ref="popup"
+        :class="placement === 'above' ? 'bottom-[calc(100%+0.35rem)]' : 'top-[calc(100%+0.35rem)]'"
+        class="language-selector__popover absolute z-[100] right-0 left-0 m-0 min-w-0 overflow-hidden rounded-[var(--radius-md)] border border-border-strong bg-surface-raised p-0 shadow-app-md max-[800px]:fixed max-[800px]:z-[110] max-[800px]:inset-[auto_var(--space-4)_calc(70px+var(--safe-bottom))] max-[800px]:w-auto max-[800px]:max-w-none"
         @keydown.esc.stop.prevent="closeAndRestoreFocus"
       >
         <legend class="sr-only">{{ resolvedLabel }}</legend>
@@ -127,7 +129,9 @@ const emit = defineEmits<{
 }>()
 const root = ref<HTMLElement | null>(null)
 const trigger = ref<HTMLButtonElement | null>(null)
+const popup = ref<HTMLElement | null>(null)
 const isOpen = ref(false)
+const placement = ref<'below' | 'above'>('below')
 const instanceId = useId()
 const popupId = `language-selector-${instanceId}`
 const labelId = `language-selector-label-${instanceId}`
@@ -139,6 +143,29 @@ const selectedOptions = computed(() =>
 )
 function toggleDropdown() {
   isOpen.value = !isOpen.value
+  if (isOpen.value) void updatePlacement()
+}
+/**
+ * Keeps the list and its trigger on screen: wide layouts open upward when only the space above
+ * fits (e.g. at the bottom of a sticky panel); the phone sheet scrolls the trigger above itself.
+ */
+async function updatePlacement() {
+  placement.value = 'below'
+  await nextTick()
+  const button = trigger.value
+  const popover = popup.value
+  if (!button || !popover) return
+  const box = button.getBoundingClientRect()
+  if (window.matchMedia('(max-width: 800px)').matches) {
+    const overlap = box.bottom - popover.getBoundingClientRect().top + 8
+    if (overlap > 0) window.scrollBy({ top: overlap })
+    return
+  }
+  const ceiling = document.querySelector('.app-bar')?.getBoundingClientRect().bottom ?? 0
+  const height = popover.offsetHeight
+  if (height > window.innerHeight - box.bottom && height <= box.top - ceiling) {
+    placement.value = 'above'
+  }
 }
 function closeDropdown() {
   isOpen.value = false

@@ -47,7 +47,8 @@
   "query": {
     "controls": {
       "collapse": "收合查詢控制項",
-      "expand": "展開查詢控制項"
+      "expand": "展開查詢控制項",
+      "title": "查詢控制項"
     },
     "error": {
       "missing_query_content": "請輸入查詢內容",

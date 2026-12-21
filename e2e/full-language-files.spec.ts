@@ -19,6 +19,7 @@ test('switches query and table data together, persists the choice, and exports f
   await expectNoA11yViolations(page)
 
   await page.getByRole('link', { name: 'Table', exact: true }).click()
+  await expect(page.getByRole('heading', { name: /translation table/i })).toBeVisible()
   await expect(option).toBeChecked()
   await page.getByRole('searchbox').fill('gui.done')
   await expect(page.getByTestId('translation-row')).toHaveCount(1)
