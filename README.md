@@ -99,7 +99,7 @@ Language JSON is loaded only when a page needs it. XLSX is dynamically imported 
 
 ### Fonts
 
-Every translation is shown in a serif or sans-serif font made for its script: Noto, or Shanggu for Classical Chinese. Installed copies are used first. Otherwise the browser downloads the fonts of the languages on the page from `src/assets/fonts`, which holds only the characters that the game text uses.
+Every translation is shown in a serif or sans-serif font made for its script: Noto, or Shanggu for Classical Chinese. Installed copies are used first. Otherwise the browser downloads the fonts of the languages on the page from `src/assets/fonts`, which holds only the characters that the game text uses. Characters that only Bedrock Edition uses are in separate `-bedrock` files.
 
 `pnpm generate-data` adds characters that new language files bring. It downloads the original fonts only when it finds such characters, and needs [7-Zip](https://www.7-zip.org/) (`7z`) on the `PATH` for the ones that come in archives. To change a font, edit `scripts/generate-fonts.js` and the font rules in `src/assets/styles/main.css`, then run `pnpm generate-fonts --force`.
 

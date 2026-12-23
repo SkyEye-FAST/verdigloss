@@ -536,7 +536,8 @@
  * Fonts for translations. Each language sets the installed fonts to prefer and the web fonts to
  * load without them; Latin, Cyrillic and Greek text uses the defaults. A CJK font comes in parts:
  * the characters of the standard names with a small bold for language names and titles, the same
- * file again for other bold text, and the characters that only the full language files have.
+ * file again for other bold text, the characters that only the full language files have, and those
+ * that only Bedrock Edition has.
  */
 .en-us,
 .lang-text {
@@ -552,9 +553,13 @@ body.translation-font-sans :is(.en-us, .lang-text) {
 }
 .zh-cn {
   --serif: 'Noto Serif SC', 'Noto Serif CJK SC';
-  --serif-web: 'Noto Serif SC Web', 'Noto Serif SC Web Base', 'Noto Serif SC Web Extra';
+  --serif-web:
+    'Noto Serif SC Web', 'Noto Serif SC Web Base', 'Noto Serif SC Web Extra',
+    'Noto Serif SC Web Bedrock';
   --sans: 'Noto Sans SC', 'Noto Sans CJK SC';
-  --sans-web: 'Noto Sans SC Web', 'Noto Sans SC Web Base', 'Noto Sans SC Web Extra';
+  --sans-web:
+    'Noto Sans SC Web', 'Noto Sans SC Web Base', 'Noto Sans SC Web Extra',
+    'Noto Sans SC Web Bedrock';
 }
 .zh-hk {
   --serif: 'Noto Serif HK', 'Noto Serif CJK HK';
@@ -564,9 +569,13 @@ body.translation-font-sans :is(.en-us, .lang-text) {
 }
 .zh-tw {
   --serif: 'Noto Serif TC', 'Noto Serif CJK TC';
-  --serif-web: 'Noto Serif TC Web', 'Noto Serif TC Web Base', 'Noto Serif TC Web Extra';
+  --serif-web:
+    'Noto Serif TC Web', 'Noto Serif TC Web Base', 'Noto Serif TC Web Extra',
+    'Noto Serif TC Web Bedrock';
   --sans: 'Noto Sans TC', 'Noto Sans CJK TC';
-  --sans-web: 'Noto Sans TC Web', 'Noto Sans TC Web Base', 'Noto Sans TC Web Extra';
+  --sans-web:
+    'Noto Sans TC Web', 'Noto Sans TC Web Base', 'Noto Sans TC Web Extra',
+    'Noto Sans TC Web Bedrock';
 }
 .lzh {
   --serif: 'Shanggu Serif', 'Shanggu Serif VF';
@@ -582,15 +591,23 @@ body.translation-font-sans :is(.en-us, .lang-text) {
 }
 .ja-jp {
   --serif: 'Noto Serif JP', 'Noto Serif CJK JP';
-  --serif-web: 'Noto Serif JP Web', 'Noto Serif JP Web Base', 'Noto Serif JP Web Extra';
+  --serif-web:
+    'Noto Serif JP Web', 'Noto Serif JP Web Base', 'Noto Serif JP Web Extra',
+    'Noto Serif JP Web Bedrock';
   --sans: 'Noto Sans JP', 'Noto Sans CJK JP';
-  --sans-web: 'Noto Sans JP Web', 'Noto Sans JP Web Base', 'Noto Sans JP Web Extra';
+  --sans-web:
+    'Noto Sans JP Web', 'Noto Sans JP Web Base', 'Noto Sans JP Web Extra',
+    'Noto Sans JP Web Bedrock';
 }
 .ko-kr {
   --serif: 'Noto Serif KR', 'Noto Serif CJK KR';
-  --serif-web: 'Noto Serif KR Web', 'Noto Serif KR Web Base', 'Noto Serif KR Web Extra';
+  --serif-web:
+    'Noto Serif KR Web', 'Noto Serif KR Web Base', 'Noto Serif KR Web Extra',
+    'Noto Serif KR Web Bedrock';
   --sans: 'Noto Sans KR', 'Noto Sans CJK KR';
-  --sans-web: 'Noto Sans KR Web', 'Noto Sans KR Web Base', 'Noto Sans KR Web Extra';
+  --sans-web:
+    'Noto Sans KR Web', 'Noto Sans KR Web Base', 'Noto Sans KR Web Extra',
+    'Noto Sans KR Web Bedrock';
 }
 /* Chữ Nôm in the colour table. */
 .vi-vn {

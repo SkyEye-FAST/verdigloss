@@ -17,6 +17,7 @@ import { promisify } from 'node:util'
 import subsetFont from 'subset-font'
 
 import colorTranslations from '../src/components/Extra/ColorTable/colorTranslations.ts'
+import { javaLanguageCode } from '../src/data/bedrock-languages.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const outputDirectory = path.join(root, 'src/assets/fonts')
@@ -129,10 +130,16 @@ for (const code of Object.keys(gameLanguages)) {
     name: gameLanguages[code].name + gameLanguages[code].region,
     valid: Object.values(valid).join(''),
     full: Object.values(full).join(''),
+    bedrock: '',
     colors: Object.values(colorTranslations)
       .map((color) => color[code] ?? '')
       .join(''),
   }
+}
+for (const file of await fs.readdir(path.join(root, 'src/assets/mcbe_lang/full'))) {
+  languageText[javaLanguageCode(path.basename(file, '.json'))].bedrock = Object.values(
+    await readJson(`src/assets/mcbe_lang/full/${file}`),
+  ).join('')
 }
 
 const ascii = String.fromCodePoint(...Array.from({ length: 95 }, (_, index) => index + 32))
@@ -165,6 +172,8 @@ async function describeFonts() {
     const id = slug(name)
     const regular = charactersOf(text.name, text.valid, text.colors)
     const common = new Set(regular)
+    const extra = charactersOf(text.full).filter((char) => !common.has(char))
+    const java = new Set([...regular, ...extra])
     const interfaceText = locale
       ? await fs.readFile(path.join(root, `src/locales/${locale}.json`), 'utf8')
       : ''
@@ -175,7 +184,7 @@ async function describeFonts() {
         ...shared,
         id: `${id}-extra`,
         weight: 400,
-        characters: charactersOf(text.full).filter((char) => !common.has(char)),
+        characters: extra,
       },
       // Only language names and interface titles are bold as a rule.
       {
@@ -192,6 +201,16 @@ async function describeFonts() {
       { family: `${name} Web Base`, weight: 400, id },
       { family: `${name} Web Extra`, weight: 400, id: `${id}-extra` },
     )
+    // Apart from the rest, because most readers never open the Bedrock Edition comparison.
+    if (text.bedrock) {
+      files.push({
+        ...shared,
+        id: `${id}-bedrock`,
+        weight: 400,
+        characters: charactersOf(text.bedrock).filter((char) => !java.has(char)),
+      })
+      faces.push({ family: `${name} Web Bedrock`, weight: 400, id: `${id}-bedrock` })
+    }
   }
 
   for (const [name, codes, source] of scriptFonts) {
@@ -203,17 +222,18 @@ async function describeFonts() {
       weight: variable ? allWeights : undefined,
       characters: charactersOf(
         ...codes.flatMap((code) => [languageText[code].name, languageText[code].full]),
-        ...codes.map((code) => languageText[code].valid),
+        ...codes.flatMap((code) => [languageText[code].valid, languageText[code].bedrock]),
       ),
     })
     faces.push({ family: `${name} Web`, weight: variable ? '400 900' : 400, id })
   }
 
   const everything = charactersOf(
-    ...Object.values(languageText).flatMap(({ name, valid, full, colors }) => [
+    ...Object.values(languageText).flatMap(({ name, valid, full, bedrock, colors }) => [
       name,
       valid,
       full,
+      bedrock,
       colors,
     ]),
   )

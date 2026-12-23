@@ -28,6 +28,13 @@
 }
 
 @font-face {
+  font-family: 'Noto Serif SC Web Bedrock';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./noto-serif-sc-bedrock.woff2') format('woff2');
+}
+
+@font-face {
   font-family: 'Noto Sans SC Web';
   font-weight: 400;
   font-display: swap;
@@ -53,6 +60,13 @@
   font-weight: 400;
   font-display: swap;
   src: url('./noto-sans-sc-extra.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans SC Web Bedrock';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./noto-sans-sc-bedrock.woff2') format('woff2');
 }
 
 @font-face {
@@ -84,6 +98,13 @@
 }
 
 @font-face {
+  font-family: 'Noto Serif TC Web Bedrock';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./noto-serif-tc-bedrock.woff2') format('woff2');
+}
+
+@font-face {
   font-family: 'Noto Sans TC Web';
   font-weight: 400;
   font-display: swap;
@@ -109,6 +130,13 @@
   font-weight: 400;
   font-display: swap;
   src: url('./noto-sans-tc-extra.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans TC Web Bedrock';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./noto-sans-tc-bedrock.woff2') format('woff2');
 }
 
 @font-face {
@@ -196,6 +224,13 @@
 }
 
 @font-face {
+  font-family: 'Noto Serif JP Web Bedrock';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./noto-serif-jp-bedrock.woff2') format('woff2');
+}
+
+@font-face {
   font-family: 'Noto Sans JP Web';
   font-weight: 400;
   font-display: swap;
@@ -221,6 +256,13 @@
   font-weight: 400;
   font-display: swap;
   src: url('./noto-sans-jp-extra.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans JP Web Bedrock';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./noto-sans-jp-bedrock.woff2') format('woff2');
 }
 
 @font-face {
@@ -252,6 +294,13 @@
 }
 
 @font-face {
+  font-family: 'Noto Serif KR Web Bedrock';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./noto-serif-kr-bedrock.woff2') format('woff2');
+}
+
+@font-face {
   font-family: 'Noto Sans KR Web';
   font-weight: 400;
   font-display: swap;
@@ -277,6 +326,13 @@
   font-weight: 400;
   font-display: swap;
   src: url('./noto-sans-kr-extra.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Noto Sans KR Web Bedrock';
+  font-weight: 400;
+  font-display: swap;
+  src: url('./noto-sans-kr-bedrock.woff2') format('woff2');
 }
 
 @font-face {
