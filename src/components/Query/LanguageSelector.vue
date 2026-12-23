@@ -51,10 +51,11 @@
         @keydown.esc.stop.prevent="closeAndRestoreFocus"
       >
         <legend class="sr-only">{{ resolvedLabel }}</legend>
-        <div class="flex flex-wrap gap-2 border-b border-border p-2">
+        <div class="border-b border-border p-2 pb-1">
           <input
+            ref="search"
             v-model="filter"
-            class="control min-h-9 min-w-0 flex-[1_1_8rem] px-3 font-app-sans"
+            class="control min-h-9 w-full min-w-0 px-3 font-app-sans"
             type="search"
             autocomplete="off"
             autocapitalize="none"
@@ -62,30 +63,50 @@
             spellcheck="false"
             :aria-label="$t('language_selector.search')"
             :placeholder="$t('language_selector.search')"
+            @keydown.down="moveCheckboxFocus($event, list, 1, search)"
+            @keydown.enter="moveCheckboxFocus($event, list, 1, search)"
           />
-          <button
-            class="control control--primary interactive-control min-h-9 px-3 font-app-sans"
-            type="button"
-            @click="selectAll"
-          >
-            {{ $t('language_selector.select_all') }}
-          </button>
-          <button
-            class="control interactive-control min-h-9 px-3 font-app-sans"
-            type="button"
-            @click="clearAll"
-          >
-            {{ $t('language_selector.clear') }}
-          </button>
+          <div class="mt-1 flex flex-wrap items-center font-app-sans text-[0.875rem]">
+            <span class="mr-auto px-1 text-content-secondary" aria-live="polite">{{
+              $t('language_selector.count', { count: selectedOptions.length })
+            }}</span>
+            <button
+              v-if="undoValue"
+              class="control control--quiet interactive-control min-h-9 px-2 font-semibold text-accent-strong"
+              type="button"
+              @click="undo"
+            >
+              {{ $t('language_selector.undo') }}
+            </button>
+            <button
+              ref="selectAllButton"
+              class="control control--quiet interactive-control min-h-9 px-2"
+              type="button"
+              @click="setSelected(shownValues, true)"
+            >
+              {{ $t(`language_selector.${isFiltered ? 'select_matches' : 'select_all'}`) }}
+            </button>
+            <button
+              class="control control--quiet interactive-control min-h-9 px-2"
+              type="button"
+              @click="setSelected(shownValues, false)"
+            >
+              {{ $t(`language_selector.${isFiltered ? 'clear_matches' : 'clear'}`) }}
+            </button>
+          </div>
         </div>
         <div
+          ref="list"
           class="max-h-[min(45dvh,320px)] overflow-auto overscroll-contain max-[800px]:max-h-[min(48dvh,360px)]"
+          @keydown.down="moveCheckboxFocus($event, list, 1, search)"
+          @keydown.up="moveCheckboxFocus($event, list, -1, search)"
         >
           <label
-            v-for="option in filteredOptions"
+            v-for="(option, index) in shownOptions"
             :key="option.value"
             :for="`${popupId}-${option.value}`"
-            class="grid min-h-11 cursor-pointer grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-[0.65rem] px-3 py-[0.45rem] hover:bg-accent-soft"
+            class="grid min-h-11 cursor-pointer select-none grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-[0.65rem] border-t px-3 py-[0.45rem] hover:bg-accent-soft"
+            :class="index && index === pinnedCount ? 'border-border-strong' : 'border-transparent'"
           >
             <input
               :id="`${popupId}-${option.value}`"
@@ -93,7 +114,7 @@
               :value="option.value"
               :checked="modelValue.includes(option.value)"
               class="size-[1.125rem] accent-accent"
-              @change="toggleOption(option.value)"
+              @click="onOptionClick($event, option.value)"
             />
             <span
               class="lang-text lang-label sans min-w-0 truncate"
@@ -103,7 +124,7 @@
             <code class="font-mono text-[0.75rem] text-content-secondary">{{ option.value }}</code>
           </label>
           <p
-            v-if="!filteredOptions.length"
+            v-if="!shownOptions.length"
             class="m-0 px-3 py-4 text-center font-app-sans text-[0.9rem] text-muted"
             role="status"
           >
@@ -116,9 +137,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref, useId } from 'vue'
+import { computed, nextTick, ref, useId, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDismissiblePopover } from '@/composables/useDismissiblePopover'
+import { moveCheckboxFocus } from '@/utils/focus'
 import { foldText, languageDisplayName } from '@/utils/text'
 
 interface Option {
@@ -143,6 +165,9 @@ const emit = defineEmits<{
 const root = ref<HTMLElement | null>(null)
 const trigger = ref<HTMLButtonElement | null>(null)
 const popup = ref<HTMLElement | null>(null)
+const search = ref<HTMLInputElement | null>(null)
+const selectAllButton = ref<HTMLButtonElement | null>(null)
+const list = ref<HTMLElement | null>(null)
 const isOpen = ref(false)
 const filter = ref('')
 const placement = ref<'below' | 'above'>('below')
@@ -167,13 +192,40 @@ const searchTexts = computed(() => {
     ]),
   )
 })
-const filteredOptions = computed(() => {
-  const query = foldText(filter.value.trim())
-  return props.options.filter((option) => searchTexts.value.get(option.value)?.includes(query))
+const isFiltered = computed(() => Boolean(filter.value.trim()))
+/**
+ * What was selected when the whole list was last shown anew. These options come first, so they are
+ * easy to review, and rows do not move while they are being ticked.
+ */
+const pinned = ref<ReadonlySet<string>>(new Set())
+const shownOptions = computed(() => {
+  if (isFiltered.value) {
+    const query = foldText(filter.value.trim())
+    return props.options.filter((option) => searchTexts.value.get(option.value)?.includes(query))
+  }
+  const isPinned = (option: Option) => pinned.value.has(option.value)
+  return [...props.options.filter(isPinned), ...props.options.filter((option) => !isPinned(option))]
+})
+const shownValues = computed(() => shownOptions.value.map((option) => option.value))
+const pinnedCount = computed(() => (isFiltered.value ? 0 : pinned.value.size))
+/** The selection before the last change to several options at once. */
+const undoValue = ref<string[] | null>(null)
+/** The option clicked last, where a range selected with Shift starts. */
+let rangeStart = ''
+
+function pinSelected() {
+  pinned.value = new Set(selectedOptions.value.map((option) => option.value))
+}
+watch(filter, () => {
+  if (!isFiltered.value) pinSelected()
+  if (list.value) list.value.scrollTop = 0
 })
 function toggleDropdown() {
   isOpen.value = !isOpen.value
   filter.value = ''
+  undoValue.value = null
+  rangeStart = ''
+  pinSelected()
   if (isOpen.value) void updatePlacement()
 }
 /**
@@ -210,19 +262,31 @@ function update(value: string[]) {
   emit('update:modelValue', value)
   emit('change', value)
 }
-function toggleOption(value: string) {
-  update(
-    props.modelValue.includes(value)
-      ? props.modelValue.filter((item) => item !== value)
-      : [...props.modelValue, value],
+function setSelected(values: readonly string[], isSelected: boolean) {
+  const previous = props.modelValue
+  const next = isSelected
+    ? [...new Set([...previous, ...values])]
+    : previous.filter((value) => !values.includes(value))
+  if (next.length === previous.length) return
+  undoValue.value = values.length > 1 ? previous : null
+  update(next)
+}
+async function undo() {
+  if (undoValue.value) update(undoValue.value)
+  undoValue.value = null
+  // The button that had focus is gone.
+  await nextTick()
+  selectAllButton.value?.focus()
+}
+/** A click with Shift gives every option since the last clicked one the same state. */
+function onOptionClick(event: MouseEvent, value: string) {
+  const end = shownValues.value.indexOf(value)
+  const start = event.shiftKey ? shownValues.value.indexOf(rangeStart) : -1
+  rangeStart = value
+  setSelected(
+    start < 0 ? [value] : shownValues.value.slice(Math.min(start, end), Math.max(start, end) + 1),
+    (event.target as HTMLInputElement).checked,
   )
-}
-function selectAll() {
-  const added = filteredOptions.value.map((option) => option.value)
-  update([...new Set([...props.modelValue, ...added])])
-}
-function clearAll() {
-  update([])
 }
 useDismissiblePopover(root, isOpen, closeDropdown)
 </script>

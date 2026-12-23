@@ -45,11 +45,15 @@
   "language_selector": {
     "choose": "選擇語言",
     "clear": "清除",
+    "clear_matches": "清除符合項目",
+    "count": "已選擇 {count} 種語言",
     "list_separator": "、",
     "no_results": "沒有符合的語言",
     "search": "搜尋語言",
     "select_all": "全選",
-    "selected": "已選擇的語言"
+    "select_matches": "全選符合項目",
+    "selected": "已選擇的語言",
+    "undo": "復原"
   },
   "not_found": {
     "description": "此頁面不存在。",

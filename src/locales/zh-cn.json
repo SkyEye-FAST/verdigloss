@@ -45,11 +45,15 @@
   "language_selector": {
     "choose": "选择语言",
     "clear": "清除",
+    "clear_matches": "清除匹配项",
+    "count": "已选择 {count} 种语言",
     "list_separator": "、",
     "no_results": "没有匹配的语言",
     "search": "搜索语言",
     "select_all": "全选",
-    "selected": "已选择的语言"
+    "select_matches": "全选匹配项",
+    "selected": "已选择的语言",
+    "undo": "撤销"
   },
   "not_found": {
     "description": "此页面不存在。",

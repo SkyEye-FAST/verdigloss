@@ -45,11 +45,15 @@
   "language_selector": {
     "choose": "Choose languages",
     "clear": "Clear",
+    "clear_matches": "Clear matches",
+    "count": "{count} selected",
     "list_separator": ", ",
     "no_results": "No matching languages",
     "search": "Search languages",
     "select_all": "Select all",
-    "selected": "Selected languages"
+    "select_matches": "Select all matches",
+    "selected": "Selected languages",
+    "undo": "Undo"
   },
   "not_found": {
     "description": "This page does not exist.",

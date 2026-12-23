@@ -54,7 +54,11 @@ and declares `color-scheme` on the root.
 - Landmarks: application header, primary navigation, main content and route
   headings. Active routes use `aria-current`.
 - The multi-language control is a button + labelled checkbox popover. Escape
-  and outside clicks close it, and focus returns to the trigger.
+  and outside clicks close it, and focus returns to the trigger. It opens with the
+  selected languages first; rows do not move while they are being ticked. Selecting
+  and clearing act on the languages shown, so on the matches of a search, and changes
+  to several languages can be undone. Shift selects a range, and the arrow keys move
+  between the search field and the options.
 - Query matches are a capped combobox list with arrow navigation, Enter
   selection, Escape dismissal and an announced count. Empty/error states are
   text, not colour alone.
