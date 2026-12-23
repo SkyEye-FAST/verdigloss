@@ -45,7 +45,7 @@ test('translation table supports direct routes, filtering, pagination, and expor
 }) => {
   await page.goto('/table')
   await expect(page.getByRole('heading', { name: /translation table/i })).toBeVisible()
-  const search = page.getByRole('searchbox')
+  const search = page.locator('.table-toolbar__search').getByRole('searchbox')
   const compactLayout = await page.evaluate(() => matchMedia('(max-width: 800px)').matches)
   if (compactLayout) {
     await expect(page.getByTestId('translation-card-list')).toBeVisible()

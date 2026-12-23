@@ -13,6 +13,7 @@
         :key="option.value"
         :value="option.value"
         :lang="option.htmlLang"
+        :dir="option.dir"
         :class="option.typographyClass"
       >
         {{ option.label }}
@@ -27,7 +28,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-type Option = { value: string; label: string; htmlLang?: string; typographyClass?: string }
+type Option = {
+  value: string
+  label: string
+  htmlLang?: string
+  dir?: 'ltr' | 'rtl'
+  typographyClass?: string
+}
 const props = defineProps<{ id?: string; modelValue: string; options: readonly Option[] }>()
 const emit = defineEmits<{ 'update:modelValue': [value: string]; change: [value: string] }>()
 const current = computed(() => props.options.find((option) => option.value === props.modelValue))

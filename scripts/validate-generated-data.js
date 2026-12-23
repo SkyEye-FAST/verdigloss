@@ -73,20 +73,14 @@ async function main() {
     }
   }
 
-  const registrySource = await fs.readFile(fromRoot('src', 'data', 'languages.ts'), 'utf8')
-  const registryCodes = [...registrySource.matchAll(/\['([a-z]{2,3}(?:_[a-z]{2})?)',/g)].map(
-    (match) => match[1],
-  )
+  const languageCodes = Object.keys(await readJson('src/assets/mc_lang/languages.json'))
   for (const source of ['valid', 'full']) {
     const dataFiles = (await fs.readdir(fromRoot('src', 'assets', 'mc_lang', source)))
       .filter((file) => file.endsWith('.json'))
       .map((file) => file.slice(0, -5))
       .sort()
-    if (
-      !registryCodes.length ||
-      [...new Set(registryCodes)].sort().join('\n') !== dataFiles.join('\n')
-    ) {
-      fail(`Language registry entries must refer exactly to language data files in ${source}/.`)
+    if (!languageCodes.length || languageCodes.sort().join('\n') !== dataFiles.join('\n')) {
+      fail(`languages.json must list exactly the language data files in ${source}/.`)
     }
   }
 
@@ -99,7 +93,7 @@ async function main() {
   assertSameKeys(en, zhTw, 'zh-tw.json')
 
   console.log(
-    `Validated ${englishKeys.length} English keys, ${ids.length} reversible quiz IDs, ${registryCodes.length} language files, and interface locale parity.`,
+    `Validated ${englishKeys.length} English keys, ${ids.length} reversible quiz IDs, ${languageCodes.length} language files, and interface locale parity.`,
   )
 }
 

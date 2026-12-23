@@ -1,8 +1,11 @@
+import fs from 'node:fs'
+
 import { describe, expect, it } from 'vitest'
 
-import { languageList, languageRegistry } from '@/data/languages'
+import { featuredLanguages, languageList, languageRegistry, toHtmlLang } from '@/data/languages'
 import { loadLanguages } from '@/services/translation-data'
 import { copyText, shareContent } from '../sharing'
+import { foldText, languageDisplayName } from '../text'
 import {
   readBooleanPreference,
   readLanguageList,
@@ -61,7 +64,7 @@ describe('safe persistence and language registry', () => {
     expect(writeStoredValue('verdigloss:table:selectedLanguages:v1', value, storage)).toBe(true)
   })
 
-  it('has complete, unique language metadata and data files', async () => {
+  it('has complete, unique language metadata and data files', { timeout: 30_000 }, async () => {
     expect(new Set(languageRegistry.map((language) => language.code)).size).toBe(
       languageRegistry.length,
     )
@@ -83,12 +86,35 @@ describe('safe persistence and language registry', () => {
       ),
     ).toBe(true)
     for (const source of ['valid', 'full'] as const) {
-      const files = await loadLanguages(languageList, source)
-      expect(languageRegistry.every((language) => files[language.code] !== undefined)).toBe(true)
+      const dataFiles = fs.readdirSync(`src/assets/mc_lang/${source}`)
+      expect(dataFiles.sort()).toEqual(languageList.map((code) => `${code}.json`).sort())
+      const files = await loadLanguages(featuredLanguages, source)
+      expect(featuredLanguages.every((code) => files[code] !== undefined)).toBe(true)
     }
     expect(new Set(languageRegistry.map((language) => language.code)).size).toBe(
       languageList.length,
     )
+  })
+
+  it('derives language tags, text direction, and quiz support from the game metadata', () => {
+    const find = (code: string) => languageRegistry.find((language) => language.code === code)
+    expect(languageList.slice(0, featuredLanguages.length)).toEqual(featuredLanguages)
+    expect(find('zh_tw')?.htmlLang).toBe('zh-Hant-TW')
+    expect(find('ba_ru')?.htmlLang).toBe('ba-RU')
+    expect(find('sr_cs')?.htmlLang).toBe('sr-Latn-RS')
+    expect(find('ar_sa')).toMatchObject({ htmlLang: 'ar-SA', dir: 'rtl', quiz: { enabled: false } })
+    expect(find('de_de')).toMatchObject({ dir: 'ltr', quiz: { enabled: true } })
+    expect(languageRegistry.filter((language) => language.htmlLang.startsWith('und'))).toEqual([])
+    expect(toHtmlLang('new_xx', 'qaz')).toBe('und-x-new-xx')
+    expect(toHtmlLang('new_xx', '')).toBe('und-x-new-xx')
+  })
+
+  it('names every language in each interface language', () => {
+    for (const { htmlLang } of languageRegistry) {
+      expect(languageDisplayName(htmlLang, 'en')).not.toBe('')
+    }
+    expect(languageDisplayName('ar-SA', 'zh-CN')).toContain('阿拉伯语')
+    expect(foldText('Français ČEŠTINA')).toBe('francais cestina')
   })
 
   it('returns explicit clipboard and share failures instead of rejecting', async () => {

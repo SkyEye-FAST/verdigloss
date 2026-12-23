@@ -70,6 +70,7 @@
                         value: lang.code,
                         label: lang.gameName,
                         htmlLang: lang.htmlLang,
+                        dir: lang.dir,
                         typographyClass: lang.typographyClass,
                       }))
                     "
@@ -135,6 +136,7 @@
                           class="match-option__label"
                           :class="[match.typographyClass, 'sans']"
                           :lang="match.htmlLang"
+                          :dir="match.dir"
                           >{{ match.label }}</span
                         >
                         <code class="match-option__key">{{ match.key }}</code>
@@ -213,7 +215,8 @@
                 v-for="lang in displayLanguages"
                 :key="lang.code"
                 :lang="lang.htmlLang"
-                :class="lang.code.replace(/_/, '-')"
+                :dir="lang.dir"
+                :class="lang.typographyClass"
               >
                 <th scope="row" class="lang-name">{{ lang.gameName }}</th>
                 <td class="string">
@@ -400,6 +403,7 @@ const matches = computed(() => {
     key,
     label: labels[key] ?? '',
     htmlLang: target.htmlLang,
+    dir: target.dir,
     typographyClass: target.typographyClass,
   }))
 })

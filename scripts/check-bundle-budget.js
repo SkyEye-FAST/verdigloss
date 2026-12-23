@@ -13,8 +13,8 @@ const approvedRemoteFontUrls = new Set([
 const budgets = {
   initialJavaScript: 350 * KiB,
   largestJavaScriptChunk: 700 * KiB,
-  languageChunk: 250 * KiB,
-  fullLanguageChunk: 1000 * KiB,
+  languageChunk: 300 * KiB,
+  fullLanguageChunk: 1200 * KiB,
   xlsxChunk: 550 * KiB,
   css: 120 * KiB,
   remoteFontRequests: approvedRemoteFontUrls.size,

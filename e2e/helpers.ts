@@ -43,8 +43,9 @@ export async function expectNoPageOverflow(page: Page) {
   ).toBeLessThanOrEqual(dimensions.clientWidth)
 }
 
-export async function expectNoA11yViolations(page: Page) {
+export async function expectNoA11yViolations(page: Page, include = 'html') {
   const results = await new AxeBuilder({ page })
+    .include(include)
     .options({ rules: { 'target-size': { enabled: true } } })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
     .analyze()

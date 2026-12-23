@@ -35,6 +35,8 @@
     "choose": "Choose languages",
     "clear": "Clear",
     "list_separator": ", ",
+    "no_results": "No matching languages",
+    "search": "Search languages",
     "select_all": "Select all",
     "selected": "Selected languages"
   },

@@ -35,6 +35,8 @@
     "choose": "選擇語言",
     "clear": "清除",
     "list_separator": "、",
+    "no_results": "沒有符合的語言",
+    "search": "搜尋語言",
     "select_all": "全選",
     "selected": "已選擇的語言"
   },

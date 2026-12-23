@@ -35,6 +35,8 @@
     "choose": "选择语言",
     "clear": "清除",
     "list_separator": "、",
+    "no_results": "没有匹配的语言",
+    "search": "搜索语言",
     "select_all": "全选",
     "selected": "已选择的语言"
   },

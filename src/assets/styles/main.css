@@ -288,27 +288,11 @@
 }
 
 .en-us,
-.de-de,
-.es-es,
-.fr-fr,
-.it-it,
-.nl-nl,
-.pt-br,
-.ru-ru,
-.uk-ua,
-.vi-vn {
+.lang-text {
   font-family: var(--serif-font);
 }
 .en-us.sans,
-.de-de.sans,
-.es-es.sans,
-.fr-fr.sans,
-.it-it.sans,
-.nl-nl.sans,
-.pt-br.sans,
-.ru-ru.sans,
-.uk-ua.sans,
-.vi-vn.sans {
+.lang-text.sans {
   font-family: var(--sans-font);
 }
 .zh-cn {
@@ -337,29 +321,7 @@
 .ja-jp.sans {
   font-family: var(--jp-sans-font);
 }
-.ko-kr,
-.th-th {
-  font-family: var(--serif-font);
-}
-.ko-kr.sans,
-.th-th.sans {
-  font-family: var(--sans-font);
-}
-body.translation-font-sans
-  :is(
-    .en-us,
-    .de-de,
-    .es-es,
-    .fr-fr,
-    .it-it,
-    .nl-nl,
-    .pt-br,
-    .ru-ru,
-    .uk-ua,
-    .vi-vn,
-    .ko-kr,
-    .th-th
-  ) {
+body.translation-font-sans :is(.en-us, .lang-text) {
   font-family: var(--sans-font);
 }
 body.translation-font-sans .zh-cn {

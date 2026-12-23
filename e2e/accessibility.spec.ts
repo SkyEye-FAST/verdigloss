@@ -58,7 +58,7 @@ test('selects query matches with native radios and restores focus for custom pop
   await languageTrigger.press('Enter')
   await expect(languageTrigger).toHaveAttribute('aria-expanded', 'true')
   await page.keyboard.press('Tab')
-  await expect(page.getByRole('button', { name: 'Select all' })).toBeFocused()
+  await expect(page.getByRole('searchbox', { name: 'Search languages' })).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(languageTrigger).toBeFocused()
   await expect(languageTrigger).toHaveAttribute('aria-expanded', 'false')

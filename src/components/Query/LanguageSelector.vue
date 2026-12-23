@@ -15,13 +15,19 @@
       <span :id="summaryId" class="language-selector__summary flex min-w-0 flex-1 flex-wrap gap-1">
         <template v-if="selectedOptions.length">
           <span
-            v-for="option in selectedOptions"
+            v-for="option in summaryOptions"
             :key="option.value"
             class="rounded bg-accent-soft px-1.5 py-0.5 text-[0.8rem] leading-none text-accent-strong"
             :lang="summaryMode === 'labels' ? option.htmlLang : undefined"
             :class="summaryMode === 'labels' ? [option.value.replace(/_/, '-'), 'sans'] : undefined"
           >
             {{ summaryMode === 'codes' ? option.value : option.label }}
+          </span>
+          <span
+            v-if="selectedOptions.length > summaryOptions.length"
+            class="rounded bg-surface-subtle px-1.5 py-0.5 text-[0.8rem] leading-none text-content-secondary"
+          >
+            {{ `+${selectedOptions.length - summaryOptions.length}` }}
           </span>
         </template>
         <span v-else class="truncate text-muted">{{ resolvedPlaceholder }}</span>
@@ -42,7 +48,18 @@
         @keydown.esc.stop.prevent="closeAndRestoreFocus"
       >
         <legend class="sr-only">{{ resolvedLabel }}</legend>
-        <div class="flex justify-between border-b border-border p-2">
+        <div class="flex flex-wrap gap-2 border-b border-border p-2">
+          <input
+            v-model="filter"
+            class="min-h-9 min-w-0 flex-[1_1_8rem] rounded-[var(--radius-sm)] border border-border-strong bg-surface px-3 font-app-sans text-content"
+            type="search"
+            autocomplete="off"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            :aria-label="$t('language_selector.search')"
+            :placeholder="$t('language_selector.search')"
+          />
           <button
             class="interactive-control min-h-9 rounded-[var(--radius-sm)] bg-accent px-3 font-bold text-on-accent shadow-app-sm hover:bg-accent-strong"
             type="button"
@@ -62,7 +79,7 @@
           class="max-h-[min(45dvh,320px)] overflow-auto overscroll-contain max-[800px]:max-h-[min(48dvh,360px)]"
         >
           <label
-            v-for="option in options"
+            v-for="option in filteredOptions"
             :key="option.value"
             :for="`${popupId}-${option.value}`"
             class="grid min-h-11 cursor-pointer grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-[0.65rem] border-b border-border px-3 py-[0.45rem] hover:bg-surface-subtle"
@@ -75,14 +92,18 @@
               class="size-[1.125rem] accent-accent"
               @change="toggleOption(option.value)"
             />
-            <span
-              class="min-w-0 truncate"
-              :lang="option.htmlLang"
-              :class="[option.value.replace(/_/, '-'), 'sans']"
-              >{{ option.label }}</span
+            <span class="lang-text sans min-w-0 truncate" :class="option.value.replace(/_/, '-')"
+              ><bdi :lang="option.htmlLang">{{ option.label }}</bdi></span
             >
-            <code class="font-mono text-[0.75rem] text-muted">{{ option.value }}</code>
+            <code class="font-mono text-[0.75rem] text-content-secondary">{{ option.value }}</code>
           </label>
+          <p
+            v-if="!filteredOptions.length"
+            class="m-0 px-3 py-4 text-center font-app-sans text-[0.9rem] text-muted"
+            role="status"
+          >
+            {{ $t('language_selector.no_results') }}
+          </p>
         </div>
       </fieldset>
     </Transition>
@@ -93,6 +114,7 @@
 import { computed, nextTick, ref, useId } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useDismissiblePopover } from '@/composables/useDismissiblePopover'
+import { foldText, languageDisplayName } from '@/utils/text'
 
 interface Option {
   value: string
@@ -107,7 +129,8 @@ const props = defineProps<{
   label?: string
   summaryMode?: 'codes' | 'labels'
 }>()
-const { t } = useI18n()
+const MAX_SUMMARY_OPTIONS = 12
+const { t, locale } = useI18n()
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string[]): void
   (e: 'change', value: string[]): void
@@ -116,6 +139,7 @@ const root = ref<HTMLElement | null>(null)
 const trigger = ref<HTMLButtonElement | null>(null)
 const popup = ref<HTMLElement | null>(null)
 const isOpen = ref(false)
+const filter = ref('')
 const placement = ref<'below' | 'above'>('below')
 const instanceId = useId()
 const popupId = `language-selector-${instanceId}`
@@ -126,8 +150,25 @@ const resolvedPlaceholder = computed(() => props.placeholder ?? t('language_sele
 const selectedOptions = computed(() =>
   props.options.filter((option) => props.modelValue.includes(option.value)),
 )
+const summaryOptions = computed(() => selectedOptions.value.slice(0, MAX_SUMMARY_OPTIONS))
+/** Lets readers find a language by its own name, its code, or its name in the interface language. */
+const searchTexts = computed(() => {
+  return new Map(
+    props.options.map((option) => [
+      option.value,
+      foldText(
+        `${option.label}\n${option.value}\n${languageDisplayName(option.htmlLang, locale.value)}`,
+      ),
+    ]),
+  )
+})
+const filteredOptions = computed(() => {
+  const query = foldText(filter.value.trim())
+  return props.options.filter((option) => searchTexts.value.get(option.value)?.includes(query))
+})
 function toggleDropdown() {
   isOpen.value = !isOpen.value
+  filter.value = ''
   if (isOpen.value) void updatePlacement()
 }
 /**
@@ -172,7 +213,8 @@ function toggleOption(value: string) {
   )
 }
 function selectAll() {
-  update(props.options.map((option) => option.value))
+  const added = filteredOptions.value.map((option) => option.value)
+  update([...new Set([...props.modelValue, ...added])])
 }
 function clearAll() {
   update([])

@@ -19,12 +19,12 @@
     <template v-if="!loading">
       <div ref="resultsBar" class="results-bar">
         <p class="results-count">
-          {{ $t('table.pagination.total_rows') }}{{ filteredTableData.length }}
+          {{ $t('table.pagination.total_rows') }}{{ filteredKeys.length }}
         </p>
         <Pagination
           v-if="usePagination"
           v-model:current-page="currentPage"
-          :total-items="filteredTableData.length"
+          :total-items="filteredKeys.length"
           :items-per-page="itemsPerPage"
           position="top"
         />
@@ -81,6 +81,7 @@
                 :key="language.code"
                 :class="language.typographyClass"
                 :lang="language.htmlLang"
+                :dir="language.dir"
               >
                 {{ row[language.code] }}
               </td>
@@ -112,12 +113,15 @@
                 class="mobile-translation"
               >
                 <dt>
-                  <span :class="language.typographyClass" :lang="language.htmlLang">{{
-                    language.gameName
-                  }}</span>
+                  <span
+                    :class="language.typographyClass"
+                    :lang="language.htmlLang"
+                    :dir="language.dir"
+                    >{{ language.gameName }}</span
+                  >
                   <code>{{ language.code }}</code>
                 </dt>
-                <dd :class="language.typographyClass" :lang="language.htmlLang">
+                <dd :class="language.typographyClass" :lang="language.htmlLang" :dir="language.dir">
                   {{ row[language.code] }}
                 </dd>
               </div>
@@ -127,15 +131,15 @@
       </ol>
 
       <Transition name="motion-status">
-        <p v-if="filteredTableData.length === 0" class="empty-results" role="status">
+        <p v-if="filteredKeys.length === 0" class="empty-results" role="status">
           {{ $t('table.empty') }}
         </p>
       </Transition>
       <Pagination
-        v-if="usePagination && filteredTableData.length"
+        v-if="usePagination && filteredKeys.length"
         class="table-pagination-bottom"
         :current-page="currentPage"
-        :total-items="filteredTableData.length"
+        :total-items="filteredKeys.length"
         :items-per-page="itemsPerPage"
         position="bottom"
         @update:current-page="goToPageFromBottom"
@@ -235,7 +239,7 @@ const displayData = computed(() => {
 })
 
 const tableStatus = computed(() => {
-  const total = filteredTableData.value.length
+  const total = filteredKeys.value.length
   if (!total) return ''
   if (!usePagination.value) return t('table.results_status_all', { total })
   const start = (currentPage.value - 1) * itemsPerPage.value + 1
@@ -402,7 +406,7 @@ watch(
   border-right: 1px solid var(--border);
   border-bottom: 1px solid var(--border);
   background: var(--surface);
-  text-align: left;
+  text-align: start;
   vertical-align: top;
   white-space: normal;
   overflow-wrap: anywhere;

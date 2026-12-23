@@ -13,13 +13,13 @@ web
 
 ## Product Purpose
 
-Verdigloss is a single-page reference desk for searching, comparing, exporting, and practising standard Minecraft Java Edition translations. It exists so translators, editors, and language researchers can verify official game strings and translation keys across 17 languages immediately without digging through raw game JSON files, Crowdin, or scattered wiki pages. Success means locating an authoritative translation, comparing or exporting a filtered language set, or running a practice quiz accurately and without friction.
+Verdigloss is a single-page reference desk for searching, comparing, exporting, and practising standard Minecraft Java Edition translations. It exists so translators, editors, and language researchers can verify official game strings and translation keys across every in-game language (145 as of 26.4.1) immediately without digging through raw game JSON files, Crowdin, or scattered wiki pages. Success means locating an authoritative translation, comparing or exporting a filtered language set, or running a practice quiz accurately and without friction.
 
 ## Positioning
 
 - **Instant, zero-friction reference desk:** Purpose-built for fast search, side-by-side multi-language comparison, and structured export of both curated standard (`valid/`) and complete (`full/`) Minecraft Java Edition language datasets.
-- **Always-current official data with zero overhead:** Automatically synced with official Minecraft Java Edition language assets via the `src/assets/mc_lang` submodule and scheduled CI validation — requiring no login, no backend, and no dashboard clutter.
-- **East Asian and multilingual depth:** Covers 17 Minecraft languages with specialised support for Classical Chinese (`lzh`), Korean mixed-script (Hanja), and Vietnamese Chữ Nôm colour terminology.
+- **Always-current official data with zero overhead:** Automatically synced with official Minecraft Java Edition language assets via the `src/assets/mc_lang` submodule (`all-languages` branch) and scheduled CI validation — requiring no login, no backend, and no dashboard clutter.
+- **East Asian and multilingual depth:** Covers every Minecraft language with specialised support for Classical Chinese (`lzh`), Korean mixed-script (Hanja), and Vietnamese Chữ Nôm colour terminology.
 
 ## Operating Context
 
@@ -30,16 +30,16 @@ Verdigloss is a single-page reference desk for searching, comparing, exporting, 
 ## Capabilities and Constraints
 
 - **Confirmed capabilities:**
-  - **Query (`/`):** Search by English source string, translation key, or target-language translation across 17 languages (`en_us`, `zh_cn`, `zh_hk`, `zh_tw`, `lzh`, `ja_jp`, `ko_kr`, `vi_vn`, `de_de`, `es_es`, `fr_fr`, `it_it`, `nl_nl`, `pt_br`, `ru_ru`, `th_th`, `uk_ua`), with a shared saved preference to switch between filtered `valid/` and complete `full/` language files.
+  - **Query (`/`):** Search by English source string, translation key, or target-language translation across every in-game language (listed in `src/assets/mc_lang/languages.json`; 17 featured languages come first), with a shared saved preference to switch between filtered `valid/` and complete `full/` language files.
   - **Table (`/table`):** Multi-language column comparison, filtering, pagination or full-table display, and client-side export (current page or all filtered rows) in CSV, TSV, JSON, XML, and lazily loaded XLSX.
   - **Colour Table (`/table/color`):** Minecraft dye and colour translation reference with current and legacy dye icons, plus toggles for Korean mixed script and Vietnamese Chữ Nôm variants.
-  - **Quiz (`/quiz`, `/quiz/:code`):** Target-language mastery practice (using `valid/` entries that are non-empty and differ from English; minimum 10 eligible questions) with hints, character-level feedback, difficulty ratings, timer mode, summaries, and deterministic shareable `v1.<id>...` quiz codes.
+  - **Quiz (`/quiz`, `/quiz/:code`):** Target-language mastery practice in the featured languages (using `valid/` entries that are non-empty and differ from English; minimum 10 eligible questions) with hints, character-level feedback, difficulty ratings, timer mode, summaries, and deterministic shareable `v1.<id>...` quiz codes.
   - **Interface localisation:** UI available in `en`, `zh-CN`, and `zh-TW` (resolved from browser language).
 - **Confirmed constraints:**
   - Must remain a reference desk, not a dashboard.
   - 100% client-side static SPA: no backend, no user accounts, and no service worker or offline mode.
   - Preserve backward compatibility with legacy 30-character quiz codes alongside versioned `v1.` codes.
-  - Honour CI-enforced bundle and remote-font budgets in `scripts/check-bundle-budget.js` (initial JS <= 350 KiB, largest JS chunk <= 700 KiB, valid language chunk <= 250 KiB, full language chunk <= 1000 KiB, XLSX chunk <= 550 KiB, CSS <= 120 KiB; language JSON and XLSX must remain lazily loaded outside initial route JS; only the two approved remote webfont URLs enforced by the budget script are permitted).
+  - Honour CI-enforced bundle and remote-font budgets in `scripts/check-bundle-budget.js` (initial JS <= 350 KiB, largest JS chunk <= 700 KiB, valid language chunk <= 300 KiB, full language chunk <= 1200 KiB, XLSX chunk <= 550 KiB, CSS <= 120 KiB; language JSON and XLSX must remain lazily loaded outside initial route JS; only the two approved remote webfont URLs enforced by the budget script are permitted).
   - Automated language-data updates regenerate and validate `src/assets/data/quiz-id-map.json` via `pnpm generate-data` and `pnpm validate-data`.
 
 ## Brand Commitments
@@ -70,4 +70,4 @@ Verdigloss is a single-page reference desk for searching, comparing, exporting, 
 
 - Automated Playwright + `@axe-core/playwright` zero-violation checks run in CI across core routes (`/`, `/table`, `/table/color`, `/quiz`, `/not-a-route`), including 320px CSS viewport reflow with zero page-level horizontal overflow (`e2e/accessibility.spec.ts`).
 - Must maintain skip-to-main navigation, focus restoration on route transitions and dismissible popovers, visible `:focus-visible` outlines, semantic landmarks and tables (`caption`, `scope`), `prefers-reduced-motion` compliance, polite live announcements for query counts/exports/copy/validation, and colour-independent quiz character state indicators.
-- Interface localised in `en`, `zh-CN`, and `zh-TW`, with accurate `htmlLang` attributes across all 17 Minecraft translation languages (`src/data/languages.ts`).
+- Interface localised in `en`, `zh-CN`, and `zh-TW`, with accurate `htmlLang` attributes and text direction across all Minecraft translation languages (`src/data/languages.ts`).
