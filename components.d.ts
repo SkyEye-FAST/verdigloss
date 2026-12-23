@@ -51,6 +51,7 @@ declare module 'vue' {
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SearchField: typeof import('./src/components/SearchField.vue')['default']
+    SectionNav: typeof import('./src/components/SectionNav.vue')['default']
     SelectMenu: typeof import('./src/components/SelectMenu.vue')['default']
     StateLegend: typeof import('./src/components/Quiz/StateLegend.vue')['default']
     TableHeader: typeof import('./src/components/Table/TableHeader.vue')['default']
