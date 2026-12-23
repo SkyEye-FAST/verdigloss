@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test'
 
-import { expectNoA11yViolations, expectNoPageOverflow, resetBrowserState } from './helpers'
+import {
+  expectNoA11yViolations,
+  expectNoPageOverflow,
+  resetBrowserState,
+  setQueryScopes,
+} from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await resetBrowserState(page)
@@ -41,7 +46,7 @@ for (const route of ['/', '/table']) {
 
 test('searches translations in a newly added language', async ({ page }) => {
   await page.goto('/')
-  await page.locator('#queryMode').selectOption('translation')
+  await setQueryScopes(page, 'translation')
   await page.locator('#queryLang').selectOption('pl_pl')
   await page.locator('#queryContent').fill('Diamentowy miecz')
   await expect(page.locator('#query-result-title')).toHaveText('Diamond Sword')

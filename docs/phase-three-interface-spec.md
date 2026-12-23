@@ -73,7 +73,8 @@ and declares `color-scheme` on the root.
 
 - Query: the controls form one collapsible row in the band. Below it, the match
   list sits beside the result and keeps its own scroll; on phones it stacks above
-  the result.
+  the result. The scope menu takes several choices at once; each match shows the text
+  in which it was found.
 - Bedrock Edition: the query page for the other edition, reached by the links at the
   top of the band, like the colours from the table. A third column holds the Java
   Edition translations in a quieter colour, for comparison. The query page itself never

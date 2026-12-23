@@ -29,26 +29,14 @@
             aria-labelledby="query-settings-title"
           >
             <h2 id="query-settings-title" class="sr-only">{{ $t('query.controls.title') }}</h2>
-            <div class="input-group input-group--mode">
-              <label for="queryMode">
+            <div class="input-group input-group--scope">
+              <label id="query-scope-label" for="queryScope">
                 <i-material-symbols-settings-outline class="label-icon" aria-hidden="true" />
-                {{ $t('query.query_mode') }}
+                {{ $t('query.scope') }}
               </label>
-              <SelectMenu
-                id="queryMode"
-                v-model="queryMode"
-                :options="[
-                  { value: 'source', label: $t('query.query_modes.source') },
-                  { value: 'key', label: $t('query.query_modes.key') },
-                  {
-                    value: 'translation',
-                    label: $t('query.query_modes.translation'),
-                  },
-                ]"
-                @change="onQueryInput"
-              />
+              <ScopeSelector id="queryScope" v-model="scopes" labelledby="query-scope-label" />
             </div>
-            <div class="input-group input-group--language" v-show="queryMode === 'translation'">
+            <div v-show="scopes.includes('translation')" class="input-group input-group--language">
               <label for="queryLang">
                 <i-material-symbols-language class="label-icon" aria-hidden="true" />
                 {{ $t('query.query_lang') }}
@@ -273,14 +261,16 @@ import { type LanguageCode, languageByCode, languageRegistry } from '@/data/lang
 import { createTextMatcher, type SearchOptions } from '@/domain/text-matcher'
 import {
   keysWithSource,
-  type QueryMode,
-  searchLanguageFile,
+  type SearchScope,
+  searchScopes,
+  searchStrings,
   textVariants,
 } from '@/features/query/search'
 import { type Edition, isInBedrock } from '@/services/translation-data'
 import {
   readBooleanPreference,
   readLanguageList,
+  readStoredValue,
   readStringPreference,
   writeStoredValue,
   writeStringPreference,
@@ -288,6 +278,7 @@ import {
 import { textWidth } from '@/utils/text'
 
 import LanguageSelector from './Query/LanguageSelector.vue'
+import ScopeSelector from './Query/ScopeSelector.vue'
 import SearchField from './SearchField.vue'
 import SectionNav from './SectionNav.vue'
 import SelectMenu from './SelectMenu.vue'
@@ -381,7 +372,20 @@ const afterSettingsLeave = (element: Element) => {
   panel.style.overflow = ''
   panel.style.transition = ''
 }
-const queryMode = ref<QueryMode>(readStringPreference('queryMode', 'source') as QueryMode)
+const scopesPreference = 'verdigloss:query:scopes:v1'
+const scopes = ref<SearchScope[]>(
+  readStoredValue({
+    key: scopesPreference,
+    fallback: ['source'],
+    // The single scope of earlier versions, stored as plain text.
+    legacyKeys: ['queryMode'],
+    parse(raw) {
+      const stored: unknown = raw.startsWith('[') ? JSON.parse(raw) : [raw]
+      const known = searchScopes.filter((scope) => Array.isArray(stored) && stored.includes(scope))
+      return known.length ? known : undefined
+    },
+  }),
+)
 // The pages share what is searched for, but not the languages that only one edition has.
 const storedQueryLang = readStringPreference('queryLang', 'zh_cn')
 const queryLang = ref<LanguageCode>(
@@ -429,17 +433,23 @@ const hasInvalidPattern = computed(() => Boolean(error.value) && !matcher.value.
 
 const matches = computed(() => {
   const matchesText = matcher.value
-  if (!queryContent.value.trim() || !matchesText.ok) return []
-  const target = languageByCode[queryMode.value === 'translation' ? queryLang.value : 'en_us']
-  const labels = langFiles.value[target.code]
-  if (!labels) return []
-  return searchLanguageFile(labels, queryMode.value, matchesText.value).map((key) => ({
-    key,
-    label: labels[key],
-    htmlLang: target.htmlLang,
-    dir: target.dir,
-    typographyClass: target.typographyClass,
-  }))
+  const english = langFiles.value.en_us
+  if (!queryContent.value.trim() || !matchesText.ok || !english) return []
+  const translation = langFiles.value[queryLang.value]
+  return searchStrings(english, translation, scopes.value, matchesText.value).map(
+    ({ key, scope }) => {
+      // Shows the text that was found, or what a key stands for.
+      const found = scope === 'translation' ? translation : english
+      const language = languageByCode[scope === 'translation' ? queryLang.value : 'en_us']
+      return {
+        key,
+        label: found?.[key],
+        htmlLang: language.htmlLang,
+        dir: language.dir,
+        typographyClass: language.typographyClass,
+      }
+    },
+  )
 })
 const matchList = ref<HTMLElement | null>(null)
 
@@ -564,7 +574,7 @@ const search = async () => {
   const revision = ++searchRevision
   const shown: LanguageCode[] = ['en_us', ...selectedLanguages.value]
   await Promise.all([
-    ensureLanguages(queryMode.value === 'translation' ? [...shown, queryLang.value] : shown),
+    ensureLanguages(scopes.value.includes('translation') ? [...shown, queryLang.value] : shown),
     isBedrock ? ensureJavaLanguages(shown) : undefined,
   ])
   if (revision !== searchRevision) return
@@ -580,6 +590,7 @@ const search = async () => {
   }
   selectedKey.value = ''
   if (!queryContent.value.trim()) error.value = t('query.error.missing_query_content')
+  else if (!scopes.value.length) error.value = t('query.error.missing_scope')
   else if (!matcher.value.ok)
     error.value = t('search_options.invalid_regex', { reason: matcher.value.error })
   else error.value = t('query.error.no-matching-translations')
@@ -644,14 +655,14 @@ watch(
   { flush: 'sync' },
 )
 
-watch(searchOptions, () => onQueryInput())
+watch([scopes, searchOptions], () => onQueryInput())
 // Saved only when chosen, so that a language that Bedrock Edition lacks stays saved.
 watch(queryLang, (lang) => writeStringPreference('queryLang', lang))
 
 watch(
-  [queryMode, queryContent, localeKey, selectedLanguages, searchOptions],
-  ([mode, content, key, langs, options]) => {
-    writeStringPreference('queryMode', mode)
+  [scopes, queryContent, localeKey, selectedLanguages, searchOptions],
+  ([searched, content, key, langs, options]) => {
+    writeStoredValue(scopesPreference, searched)
     writeStringPreference('queryContent', content)
     writeStringPreference(localeKeyPreference, key)
     writeStoredValue(selectedLanguagesPreference, langs)
@@ -665,7 +676,7 @@ watch(
  * so whatever changes the searched text turns the stored option off until `search` has finished.
  */
 watch(
-  [queryMode, queryLang, queryContent, searchOptions, useFullLanguageFiles],
+  [scopes, queryLang, queryContent, searchOptions, useFullLanguageFiles],
   () => writeStoredValue(regexPreferenceKey, false),
   { flush: 'sync' },
 )
@@ -714,8 +725,8 @@ onMounted(async () => {
   min-width: 0;
 }
 
-.input-group--mode {
-  flex: 0 1 15.5rem;
+.input-group--scope {
+  flex: 0 1 17rem;
 }
 
 .input-group--language {
@@ -1042,7 +1053,7 @@ onMounted(async () => {
     padding-block: 0;
   }
 
-  .input-group--mode,
+  .input-group--scope,
   .input-group--language {
     flex: 1 1 14rem;
   }

@@ -43,7 +43,19 @@ export async function expectNoPageOverflow(page: Page) {
   ).toBeLessThanOrEqual(dimensions.clientWidth)
 }
 
+/** Ticks exactly these scopes of a query. */
+export async function setQueryScopes(page: Page, ...scopes: ('source' | 'key' | 'translation')[]) {
+  await page.locator('#queryScope').click()
+  const menu = page.getByRole('group', { name: 'Query scope' })
+  for (const scope of ['source', 'key', 'translation'] as const)
+    await menu.locator(`input[value="${scope}"]`).setChecked(scopes.includes(scope))
+  await page.keyboard.press('Escape')
+  await expect(menu).toHaveCount(0)
+}
+
 export async function expectNoA11yViolations(page: Page, include = 'html') {
+  // Earlier steps can leave controls partly under the sticky header, which makes them look small.
+  if (include === 'html') await page.evaluate(() => window.scrollTo(0, 0))
   const results = await new AxeBuilder({ page })
     .include(include)
     .options({ rules: { 'target-size': { enabled: true } } })

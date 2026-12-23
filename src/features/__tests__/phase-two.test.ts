@@ -5,7 +5,12 @@ import { router } from '@/app/router'
 import { languageList } from '@/data/languages'
 import { splitTrailingAnnotation } from '@/features/colors/color-data'
 import { createTextMatcher, type SearchOptions } from '@/domain/text-matcher'
-import { keysWithSource, searchLanguageFile, textVariants } from '@/features/query/search'
+import {
+  keysWithSource,
+  type SearchScope,
+  searchStrings,
+  textVariants,
+} from '@/features/query/search'
 import { clampPage, filterTranslationKeys, pageKeys } from '@/features/table/table-data'
 import { getPageWindow } from '@/features/table/pagination'
 import { isInBedrock, loadLanguage, TranslationDataError } from '@/services/translation-data'
@@ -38,16 +43,24 @@ describe('phase-two data boundaries', () => {
     expect(languageList).toContain('en_us')
   })
 
-  it('searches keys or text in file order up to a limit', () => {
-    const data = { 'item.apple': 'Apple', 'block.apple': 'Apple block', stone: 'Stone' }
-    expect(searchLanguageFile(data, 'key', matcherFor('apple'))).toEqual([
-      'item.apple',
-      'block.apple',
+  it('searches the chosen scopes in file order up to a limit', () => {
+    const english = { 'item.apple': 'Apple', 'block.apple': 'Apple block', stone: 'Stone' }
+    const chinese = { 'item.apple': '苹果', stone: '石头 (stone)' }
+    const search = (scopes: SearchScope[], query: string, limit?: number) =>
+      searchStrings(english, chinese, scopes, matcherFor(query, { regex: true }), limit).map(
+        ({ key, scope }) => `${scope}: ${key}`,
+      )
+    expect(search(['key'], 'apple')).toEqual(['key: item.apple', 'key: block.apple'])
+    expect(search(['source'], 'APPLE', 1)).toEqual(['source: item.apple'])
+    expect(search(['translation'], 'stone')).toEqual(['translation: stone'])
+    expect(search(['translation', 'key', 'source'], '^apple$|stone|^block|苹')).toEqual([
+      'source: item.apple',
+      'key: block.apple',
+      'source: stone',
     ])
-    expect(searchLanguageFile(data, 'source', matcherFor('APPLE'), 1)).toEqual(['item.apple'])
-    expect(searchLanguageFile(data, 'source', matcherFor('^apple$', { regex: true }))).toEqual([
-      'item.apple',
-    ])
+    // An untranslated string is not an empty one.
+    expect(search(['translation'], '^$')).toEqual([])
+    expect(search([], 'apple')).toEqual([])
   })
 
   it('connects the editions through their English text', () => {

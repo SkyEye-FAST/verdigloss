@@ -1,19 +1,28 @@
 import type { TextMatcher } from '@/domain/text-matcher'
 import type { LanguageFile } from '@/services/translation-data'
 
-export type QueryMode = 'key' | 'source' | 'translation'
+/** Where a query looks. A string found in several scopes counts for the first of them. */
+export const searchScopes = ['source', 'key', 'translation'] as const
+export type SearchScope = (typeof searchScopes)[number]
 
-/** Lists the keys whose name or text matches, in file order. */
-export function searchLanguageFile(
-  data: LanguageFile,
-  mode: QueryMode,
+/** Lists the strings that match in one of the scopes, in file order, with that scope. */
+export function searchStrings(
+  english: LanguageFile,
+  translation: LanguageFile | undefined,
+  scopes: readonly SearchScope[],
   matches: TextMatcher,
   limit = 100,
-): string[] {
-  const found: string[] = []
-  for (const [key, value] of Object.entries(data)) {
+): { key: string; scope: SearchScope }[] {
+  const found: { key: string; scope: SearchScope }[] = []
+  const ordered = searchScopes.filter((scope) => scopes.includes(scope))
+  for (const [key, source] of Object.entries(english)) {
     if (found.length === limit) break
-    if (matches(mode === 'key' ? key : value)) found.push(key)
+    const texts = { source, key, translation: translation?.[key] }
+    const scope = ordered.find((name) => {
+      const text = texts[name]
+      return text !== undefined && matches(text)
+    })
+    if (scope) found.push({ key, scope })
   }
   return found
 }

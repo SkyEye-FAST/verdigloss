@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test'
 
-import { expectNoA11yViolations, expectNoPageOverflow, resetBrowserState } from './helpers'
+import {
+  expectNoA11yViolations,
+  expectNoPageOverflow,
+  resetBrowserState,
+  setQueryScopes,
+} from './helpers'
 
 test.beforeEach(async ({ page }) => {
   await resetBrowserState(page)
@@ -13,7 +18,7 @@ test('keeps Bedrock Edition off the standard translation page', async ({ page })
   })
   await page.goto('/')
   await page.locator('#queryContent').fill('tile.stone.stone.name')
-  await page.locator('#queryMode').selectOption('key')
+  await setQueryScopes(page, 'key')
   await expect(page.getByRole('alert')).toHaveText('No matching translations found')
   await page.locator('#queryContent').fill('block.minecraft.stone')
   const result = page.locator('.result-section')
@@ -46,10 +51,10 @@ test('compares Bedrock Edition translations with the Java Edition ones', async (
   await expectNoA11yViolations(page)
 
   // Only its own keys are searched, and only its own languages are offered.
-  await page.locator('#queryMode').selectOption('key')
+  await setQueryScopes(page, 'key')
   await page.locator('#queryContent').fill('block.minecraft.stone')
   await expect(page.getByRole('alert')).toHaveText('No matching translations found')
-  await page.locator('#queryMode').selectOption('translation')
+  await setQueryScopes(page, 'translation')
   await expect(page.locator('#queryLang option')).toHaveCount(28)
   await page.locator('#queryContent').fill('鞘翅')
   await expect(page.locator('.subtitle')).toHaveText('item.elytra.name')
@@ -60,9 +65,9 @@ test('compares Bedrock Edition translations with the Java Edition ones', async (
 
 test('keeps the search but not the languages when switching editions', async ({ page }) => {
   await page.goto('/')
-  await page.locator('#queryMode').selectOption('translation')
+  await setQueryScopes(page, 'translation')
   await page.locator('#queryLang').selectOption('lzh')
-  await page.locator('#queryMode').selectOption('source')
+  await setQueryScopes(page, 'source')
   await page.locator('#queryContent').fill('Diamond Sword')
   await expect(page.locator('.subtitle')).toHaveText('item.minecraft.diamond_sword')
   await expect(page.locator('.result-section tbody tr')).toHaveCount(4)
@@ -83,6 +88,6 @@ test('keeps the search but not the languages when switching editions', async ({ 
   await editions.getByRole('link', { name: 'Java Edition (standard)' }).click()
   await expect(page.locator('.subtitle')).toHaveText('item.minecraft.diamond_sword')
   await expect(page.locator('.result-section tbody tr')).toHaveCount(4)
-  await page.locator('#queryMode').selectOption('translation')
+  await setQueryScopes(page, 'translation')
   await expect(page.locator('#queryLang')).toHaveValue('lzh')
 })

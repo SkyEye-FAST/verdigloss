@@ -30,7 +30,7 @@ Verdigloss is a single-page reference desk for searching, comparing, exporting, 
 ## Capabilities and Constraints
 
 - **Confirmed capabilities:**
-  - **Query (`/`):** Search by English source string, translation key, or target-language translation across every in-game language (listed in `src/assets/mc_lang/languages.json`; 17 featured languages come first), with a shared saved preference to switch between filtered `valid/` and complete `full/` language files.
+  - **Query (`/`):** Search English source strings, translation keys, and target-language translations, in any combination, across every in-game language (listed in `src/assets/mc_lang/languages.json`; 17 featured languages come first), with a shared saved preference to switch between filtered `valid/` and complete `full/` language files.
   - **Search options (`/`, `/bedrock` and `/table`):** Match case, match whole word (in any script), and regular expressions, with an explanation when an expression is invalid.
   - **Bedrock Edition (`/bedrock`):** The same query for Bedrock Edition translations, on a page of its own. Each translation is shown next to the Java Edition standard ones with identical English text. Bedrock Edition translations are never presented as standard, and no other page shows them.
   - **Table (`/table`):** Multi-language column comparison, filtering, pagination or full-table display, and client-side export (current page or all filtered rows) in CSV, TSV, JSON, XML, and lazily loaded XLSX.

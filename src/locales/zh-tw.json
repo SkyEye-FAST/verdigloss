@@ -62,6 +62,8 @@
     "title": "找不到頁面"
   },
   "query": {
+    "all_scopes": "全部",
+    "choose_scope": "選擇查詢範圍",
     "controls": {
       "collapse": "收合查詢控制項",
       "expand": "展開查詢控制項",
@@ -69,6 +71,7 @@
     },
     "error": {
       "missing_query_content": "請輸入查詢內容",
+      "missing_scope": "請至少選擇一項查詢範圍",
       "no-matching-translations": "找不到符合的翻譯"
     },
     "java_edition": "Java版 ",
@@ -83,16 +86,16 @@
     },
     "query_content": "查詢內容",
     "query_lang": "查詢語言",
-    "query_mode": "查詢模式",
-    "query_modes": {
-      "key": "依本地化鍵名查詢",
-      "source": "依來源字串查詢",
-      "translation": "依翻譯查詢"
-    },
     "results": {
       "caption": "{source} 的翻譯",
       "enter_query": "輸入查詢內容以搜尋本地化鍵名。",
       "matching": "有 {count} 個符合的本地化鍵名。"
+    },
+    "scope": "查詢範圍",
+    "scopes": {
+      "source": "來源字串",
+      "key": "本地化鍵名",
+      "translation": "翻譯"
     },
     "sections": {
       "bedrock": "基岩版翻譯",

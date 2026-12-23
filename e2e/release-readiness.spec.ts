@@ -6,6 +6,7 @@ import {
   expectNoA11yViolations,
   expectNoPageOverflow,
   resetBrowserState,
+  setQueryScopes,
 } from './helpers'
 
 test.beforeEach(async ({ page }) => {
@@ -27,7 +28,7 @@ test('query persists valid preferences and recovers from malformed storage', asy
   await matches.nth(1).check()
   await expect(page.locator('.subtitle')).toHaveText(await matches.nth(1).inputValue())
   await expectNoA11yViolations(page)
-  await page.locator('#queryMode').selectOption('key')
+  await setQueryScopes(page, 'key')
   await page.locator('#queryContent').fill('advancements.end')
   await expect(page.locator('.result-count')).toContainText('matching translation key')
   await expect.poll(() => matches.count()).toBeGreaterThan(1)
@@ -35,7 +36,7 @@ test('query persists valid preferences and recovers from malformed storage', asy
   await page.getByRole('button', { name: 'Clear' }).click()
   await page.getByRole('button', { name: /Selected languages/i }).press('Escape')
   await page.reload()
-  await expect(page.locator('#queryMode')).toHaveValue('key')
+  await expect(page.locator('#queryScope')).toHaveText('Translation key')
   await expectNoPageOverflow(page)
   await expectNoA11yViolations(page)
 })

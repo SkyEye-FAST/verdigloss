@@ -62,6 +62,8 @@
     "title": "Page not found"
   },
   "query": {
+    "all_scopes": "All",
+    "choose_scope": "Choose scopes",
     "controls": {
       "collapse": "Collapse query controls",
       "expand": "Expand query controls",
@@ -69,6 +71,7 @@
     },
     "error": {
       "missing_query_content": "Please enter query content",
+      "missing_scope": "Choose at least one query scope.",
       "no-matching-translations": "No matching translations found"
     },
     "java_edition": "Java Edition ",
@@ -83,16 +86,16 @@
     },
     "query_content": "Query content",
     "query_lang": "Query language",
-    "query_mode": "Query mode",
-    "query_modes": {
-      "key": "Query by translation key",
-      "source": "Query by source string",
-      "translation": "Query by translated text"
-    },
     "results": {
       "caption": "Translations for {source}",
       "enter_query": "Enter a query to search translation keys.",
       "matching": "{count} matching translation key available. | {count} matching translation keys available."
+    },
+    "scope": "Query scope",
+    "scopes": {
+      "source": "Source string",
+      "key": "Translation key",
+      "translation": "Translation"
     },
     "sections": {
       "bedrock": "Bedrock Edition",

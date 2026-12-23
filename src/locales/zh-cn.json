@@ -62,6 +62,8 @@
     "title": "找不到页面"
   },
   "query": {
+    "all_scopes": "全部",
+    "choose_scope": "选择查询范围",
     "controls": {
       "collapse": "收起查询控件",
       "expand": "展开查询控件",
@@ -69,6 +71,7 @@
     },
     "error": {
       "missing_query_content": "请输入查询内容",
+      "missing_scope": "请至少选择一项查询范围",
       "no-matching-translations": "找不到匹配的翻译"
     },
     "java_edition": "Java版 ",
@@ -83,16 +86,16 @@
     },
     "query_content": "查询内容",
     "query_lang": "查询语言",
-    "query_mode": "查询模式",
-    "query_modes": {
-      "key": "按本地化键名查询",
-      "source": "按源字符串查询",
-      "translation": "按翻译查询"
-    },
     "results": {
       "caption": "{source} 的翻译",
       "enter_query": "输入查询内容以搜索本地化键名。",
       "matching": "有 {count} 个匹配的本地化键名。"
+    },
+    "scope": "查询范围",
+    "scopes": {
+      "source": "源字符串",
+      "key": "本地化键名",
+      "translation": "翻译"
     },
     "sections": {
       "bedrock": "基岩版翻译",

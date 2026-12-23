@@ -1,6 +1,11 @@
 import fs from 'node:fs/promises'
 import { expect, test } from '@playwright/test'
-import { expectNoA11yViolations, expectNoPageOverflow, resetBrowserState } from './helpers'
+import {
+  expectNoA11yViolations,
+  expectNoPageOverflow,
+  resetBrowserState,
+  setQueryScopes,
+} from './helpers'
 
 test('switches query and table data together, persists the choice, and exports full entries', async ({
   page,
@@ -9,7 +14,7 @@ test('switches query and table data together, persists the choice, and exports f
   await page.goto('/')
   const option = page.getByRole('checkbox', { name: 'Use full language files' })
   await expect(option).not.toBeChecked()
-  await page.locator('#queryMode').selectOption('key')
+  await setQueryScopes(page, 'key')
   await page.locator('#queryContent').fill('gui.done')
   await expect(page.getByRole('alert')).toBeVisible()
   await option.check()
@@ -30,8 +35,6 @@ test('switches query and table data together, persists the choice, and exports f
   const exported = await fs.readFile((await download.path())!, 'utf8')
   expect(exported).toContain('gui.done')
   expect(exported).toContain('Done')
-  // Opening the export menu can scroll the search field partly under the sticky header.
-  await page.evaluate(() => window.scrollTo(0, 0))
   await expectNoPageOverflow(page)
   await expectNoA11yViolations(page)
 
@@ -52,7 +55,7 @@ test('centres names and aligns longer text to the start', async ({ page }) => {
   const translation = page.locator('.result-section .string').first()
   await expect(translation).toHaveCSS('text-align', 'center')
   await page.getByRole('checkbox', { name: 'Use full language files' }).check()
-  await page.locator('#queryMode').selectOption('key')
+  await setQueryScopes(page, 'key')
   await page.locator('#queryContent').fill('advancements.adventure.spyglass_at_dragon.description')
   await expect(page.locator('#query-result-title')).toHaveText(
     'Look at the Ender Dragon through a Spyglass',

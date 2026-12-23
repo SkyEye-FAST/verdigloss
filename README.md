@@ -22,7 +22,7 @@ You can use Verdigloss at the following links:
 
 ## Features
 
-- [x] Search by English source text, translation key, or any language available in the game
+- [x] Search English source text, translation keys, and any language available in the game, separately or together
 - [x] Match case, match whole words, or use regular expressions on the query and table pages
 - [x] Search Bedrock Edition translations on a page of their own, compared with the Java Edition standard translations
 - [x] Switch query and table pages between filtered and full language files with a shared, saved preference
