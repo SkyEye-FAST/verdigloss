@@ -72,9 +72,9 @@ pnpm lint              # run ESLint
 pnpm type-check        # run Vue and TypeScript checks
 pnpm test              # run the Vitest unit suite
 pnpm build             # type-check and create a production build
-pnpm bundle:check      # enforce production bundle and remote-font budgets
+pnpm bundle:check      # enforce production bundle and font budgets
 pnpm test:e2e          # run the Playwright end-to-end suite
-pnpm generate-data     # regenerate the deterministic quiz ID mapping
+pnpm generate-data     # regenerate the quiz ID mapping and the web fonts
 pnpm validate-data     # validate language data and generated mappings
 ```
 
@@ -93,9 +93,15 @@ pnpm exec playwright install chromium
 - `src/domain/` contains quiz-code, scoring, matching, and timing logic.
 - `src/features/` holds query indexes, table pagination, and colour data.
 - `src/services/` lazily imports language JSON and manages browser exports.
-- `scripts/` owns deterministic generated-data validation, language-update summaries, and bundle budgets.
+- `scripts/` owns deterministic generated-data validation, web-font generation, and bundle budgets.
 
 Language JSON is loaded only when a page needs it. XLSX is dynamically imported only for an XLSX export, so it is outside the initial query-route bundle.
+
+### Fonts
+
+Every translation is shown in a serif or sans-serif font made for its script: Noto, or Shanggu for Classical Chinese. Installed copies are used first. Otherwise the browser downloads the fonts of the languages on the page from `src/assets/fonts`, which holds only the characters that the game text uses.
+
+`pnpm generate-data` adds characters that new language files bring. It downloads the original fonts only when it finds such characters, and needs [7-Zip](https://www.7-zip.org/) (`7z`) on the `PATH` for the ones that come in archives. To change a font, edit `scripts/generate-fonts.js` and the font rules in `src/assets/styles/main.css`, then run `pnpm generate-fonts --force`.
 
 ### Translation data and quiz codes
 

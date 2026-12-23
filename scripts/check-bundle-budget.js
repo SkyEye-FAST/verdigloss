@@ -6,10 +6,6 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
 const manifestPath = path.join(dist, '.vite', 'manifest.json')
 const KiB = 1024
-const approvedRemoteFontUrls = new Set([
-  'https://cdn.jsdelivr.net/npm/@hanzi.pro/webfonts-shanggu-serif@0.1.0/swap.css',
-  'https://cdn.jsdelivr.net/npm/@hanzi.pro/webfonts-shanggu-sans@0.1.0/swap.css',
-])
 const budgets = {
   initialJavaScript: 350 * KiB,
   largestJavaScriptChunk: 700 * KiB,
@@ -17,7 +13,8 @@ const budgets = {
   fullLanguageChunk: 1200 * KiB,
   xlsxChunk: 550 * KiB,
   css: 120 * KiB,
-  remoteFontRequests: approvedRemoteFontUrls.size,
+  fontFile: 300 * KiB,
+  allFonts: 6 * 1024 * KiB,
 }
 
 const fileSize = async (file) => (await fs.stat(path.join(dist, file))).size
@@ -63,10 +60,12 @@ async function main() {
         .match(/https?:\/\/[^\s)'\"]*(?:font|typeface)[^\s)'\"]*/gi) ?? [],
     ),
   ]
-  const unapprovedRemoteFontUrls = remoteFontUrls.filter((url) => !approvedRemoteFontUrls.has(url))
-  if (unapprovedRemoteFontUrls.length) {
-    throw new Error(`unapproved remote font URLs: ${unapprovedRemoteFontUrls.join(', ')}`)
+  if (remoteFontUrls.length) {
+    throw new Error(`fonts must come from this site, not from ${remoteFontUrls.join(', ')}`)
   }
+  const fontSizes = await Promise.all(
+    outputFiles.filter((file) => file.endsWith('.woff2')).map((file) => fileSize(`assets/${file}`)),
+  )
 
   const measurements = {
     initialJavaScript: (await Promise.all(initialFiles.map(fileSize))).reduce(
@@ -83,7 +82,8 @@ async function main() {
     largestFullLanguageChunk: Math.max(0, ...(await Promise.all(fullLanguageFiles.map(fileSize)))),
     largestXlsxChunk: Math.max(0, ...(await Promise.all(xlsxFiles.map(fileSize)))),
     css: (await Promise.all(cssFiles.map(fileSize))).reduce((total, size) => total + size, 0),
-    remoteFontRequests: remoteFontUrls.length,
+    largestFontFile: Math.max(0, ...fontSizes),
+    allFonts: fontSizes.reduce((total, size) => total + size, 0),
   }
 
   const checks = [
@@ -93,13 +93,11 @@ async function main() {
     ['largestFullLanguageChunk', measurements.largestFullLanguageChunk, budgets.fullLanguageChunk],
     ['largestXlsxChunk', measurements.largestXlsxChunk, budgets.xlsxChunk],
     ['css', measurements.css, budgets.css],
-    ['remoteFontRequests', measurements.remoteFontRequests, budgets.remoteFontRequests],
+    ['largestFontFile', measurements.largestFontFile, budgets.fontFile],
+    ['allFonts', measurements.allFonts, budgets.allFonts],
   ]
   for (const [name, actual, limit] of checks) {
-    if (actual > limit) {
-      const unit = name === 'remoteFontRequests' ? 'requests' : 'bytes'
-      throw new Error(`${name} is ${actual} ${unit}; budget is ${limit}.`)
-    }
+    if (actual > limit) throw new Error(`${name} is ${actual} bytes; budget is ${limit}.`)
   }
   if (xlsxFiles.some((file) => initialFiles.includes(file)))
     throw new Error('XLSX is included in initial route JavaScript.')

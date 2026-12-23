@@ -2,7 +2,7 @@
   <div class="relative min-w-0">
     <select
       :id="id"
-      class="control interactive-control w-full appearance-none py-2 pr-10 pl-3"
+      class="control interactive-control lang-label w-full appearance-none py-2 pr-10 pl-3"
       :value="modelValue"
       :lang="current?.htmlLang"
       :class="current?.typographyClass"
@@ -14,6 +14,7 @@
         :value="option.value"
         :lang="option.htmlLang"
         :dir="option.dir"
+        class="lang-label"
         :class="option.typographyClass"
       >
         {{ option.label }}

@@ -1,5 +1,3 @@
-@import url('https://cdn.jsdelivr.net/npm/@hanzi.pro/webfonts-shanggu-serif@0.1.0/swap.css');
-@import url('https://cdn.jsdelivr.net/npm/@hanzi.pro/webfonts-shanggu-sans@0.1.0/swap.css');
 @import 'tailwindcss';
 
 /* Tailwind utilities use the existing CSS variables so light/dark mode has one source of truth. */
@@ -27,22 +25,9 @@
   color-scheme: light;
   --font-ui:
     Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --sans-font: 'Noto Sans', var(--font-ui);
-  --serif-font: 'Noto Serif', Georgia, 'Times New Roman', serif;
-  --zh-hans-serif-font: 'Noto Serif SC', 'Noto Serif CJK SC', serif;
-  --zh-hans-sans-font: 'Noto Sans SC', 'Noto Sans CJK SC', sans-serif;
-  --zh-hant-serif-font: 'Noto Serif TC', 'Noto Serif CJK TC', serif;
-  --zh-hant-sans-font: 'Noto Sans TC', 'Noto Sans CJK TC', sans-serif;
-  --lzh-serif-font:
-    'Shanggu Serif', 'Shanggu Serif VF', 'I.Ming', 'Noto Serif TC Light', 'Noto Serif CJK TC Light',
-    'Source Han Serif TC Light', 'Source Han Serif TW Light', '思源宋體 Light', var(--serif-font),
-    serif;
-  --lzh-sans-font:
-    'Shanggu Sans', 'Shanggu Sans VF', 'I.Ming', 'Noto Sans TC Light', 'Noto Sans CJK TC Light',
-    'Source Han Sans TC Light', 'Source Han Sans TW Light', '思源黑體 Light', var(--sans-font),
-    sans-serif;
-  --jp-serif-font: 'Noto Serif JP', 'Noto Serif CJK JP', serif;
-  --jp-sans-font: 'Noto Sans JP', 'Noto Sans CJK JP', sans-serif;
+  /* Installed fonts come first. The `… Web` ones are in src/assets/fonts and load when used. */
+  --sans-font: 'Noto Sans', 'Noto Sans Web', var(--font-ui);
+  --serif-font: 'Noto Serif', 'Noto Serif Web', Georgia, 'Times New Roman', serif;
   --monospace-font: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   /* Titles belong to the interface design, so the translation font switch leaves them alone. */
   --title-font: var(--serif-font);
@@ -85,13 +70,15 @@
 }
 
 :root:lang(zh-CN) {
-  --title-font: 'Noto Serif', var(--zh-hans-serif-font);
+  --title-font:
+    'Noto Serif', 'Noto Serif Web', 'Noto Serif SC', 'Noto Serif CJK SC', 'Noto Serif SC Web', serif;
   --font-ui:
     Inter, 'Noto Sans SC', 'Noto Sans CJK SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
 }
 
 :root:lang(zh-TW) {
-  --title-font: 'Noto Serif', var(--zh-hant-serif-font);
+  --title-font:
+    'Noto Serif', 'Noto Serif Web', 'Noto Serif TC', 'Noto Serif CJK TC', 'Noto Serif TC Web', serif;
   --font-ui:
     Inter, 'Noto Sans TC', 'Noto Sans CJK TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif;
 }
@@ -417,6 +404,8 @@
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
+  /* Unseen text must not make the browser download a translation font. */
+  font-family: sans-serif;
 }
 
 .skip-link {
@@ -543,54 +532,136 @@
   display: none;
 }
 
+/*
+ * Fonts for translations. Each language sets the installed fonts to prefer and the web fonts to
+ * load without them; Latin, Cyrillic and Greek text uses the defaults. A CJK font comes in parts:
+ * the characters of the standard names with a small bold for language names and titles, the same
+ * file again for other bold text, and the characters that only the full language files have.
+ */
 .en-us,
 .lang-text {
-  font-family: var(--serif-font);
+  --serif: 'Noto Serif';
+  --serif-web: var(--serif-font);
+  --sans: 'Noto Sans';
+  --sans-web: var(--sans-font);
+  font-family: var(--serif), var(--serif-web), serif;
 }
-.en-us.sans,
-.lang-text.sans {
-  font-family: var(--sans-font);
+:is(.en-us, .lang-text).sans,
+body.translation-font-sans :is(.en-us, .lang-text) {
+  font-family: var(--sans), var(--sans-web), sans-serif;
 }
 .zh-cn {
-  font-family: var(--zh-hans-serif-font);
+  --serif: 'Noto Serif SC', 'Noto Serif CJK SC';
+  --serif-web: 'Noto Serif SC Web', 'Noto Serif SC Web Base', 'Noto Serif SC Web Extra';
+  --sans: 'Noto Sans SC', 'Noto Sans CJK SC';
+  --sans-web: 'Noto Sans SC Web', 'Noto Sans SC Web Base', 'Noto Sans SC Web Extra';
 }
-.zh-cn.sans {
-  font-family: var(--zh-hans-sans-font);
+.zh-hk {
+  --serif: 'Noto Serif HK', 'Noto Serif CJK HK';
+  --serif-web: 'Noto Serif HK Web', 'Noto Serif HK Web Base', 'Noto Serif HK Web Extra';
+  --sans: 'Noto Sans HK', 'Noto Sans CJK HK';
+  --sans-web: 'Noto Sans HK Web', 'Noto Sans HK Web Base', 'Noto Sans HK Web Extra';
+}
+.zh-tw {
+  --serif: 'Noto Serif TC', 'Noto Serif CJK TC';
+  --serif-web: 'Noto Serif TC Web', 'Noto Serif TC Web Base', 'Noto Serif TC Web Extra';
+  --sans: 'Noto Sans TC', 'Noto Sans CJK TC';
+  --sans-web: 'Noto Sans TC Web', 'Noto Sans TC Web Base', 'Noto Sans TC Web Extra';
 }
 .lzh {
-  font-family: var(--lzh-serif-font);
-}
-.lzh.sans {
-  font-family: var(--lzh-sans-font);
-}
-.zh-hk,
-.zh-tw {
-  font-family: var(--zh-hant-serif-font);
-}
-.zh-hk.sans,
-.zh-tw.sans {
-  font-family: var(--zh-hant-sans-font);
+  --serif: 'Shanggu Serif', 'Shanggu Serif VF';
+  --serif-web:
+    'Shanggu Serif Web', 'Shanggu Serif Web Base', 'Shanggu Serif Web Extra', 'I.Ming',
+    'Noto Serif TC Light', 'Noto Serif CJK TC Light', 'Source Han Serif TC Light',
+    'Source Han Serif TW Light', '思源宋體 Light';
+  --sans: 'Shanggu Sans', 'Shanggu Sans VF';
+  --sans-web:
+    'Shanggu Sans Web', 'Shanggu Sans Web Base', 'Shanggu Sans Web Extra', 'I.Ming',
+    'Noto Sans TC Light', 'Noto Sans CJK TC Light', 'Source Han Sans TC Light',
+    'Source Han Sans TW Light', '思源黑體 Light';
 }
 .ja-jp {
-  font-family: var(--jp-serif-font);
+  --serif: 'Noto Serif JP', 'Noto Serif CJK JP';
+  --serif-web: 'Noto Serif JP Web', 'Noto Serif JP Web Base', 'Noto Serif JP Web Extra';
+  --sans: 'Noto Sans JP', 'Noto Sans CJK JP';
+  --sans-web: 'Noto Sans JP Web', 'Noto Sans JP Web Base', 'Noto Sans JP Web Extra';
 }
-.ja-jp.sans {
-  font-family: var(--jp-sans-font);
+.ko-kr {
+  --serif: 'Noto Serif KR', 'Noto Serif CJK KR';
+  --serif-web: 'Noto Serif KR Web', 'Noto Serif KR Web Base', 'Noto Serif KR Web Extra';
+  --sans: 'Noto Sans KR', 'Noto Sans CJK KR';
+  --sans-web: 'Noto Sans KR Web', 'Noto Sans KR Web Base', 'Noto Sans KR Web Extra';
 }
-body.translation-font-sans :is(.en-us, .lang-text) {
-  font-family: var(--sans-font);
+/* Chữ Nôm in the colour table. */
+.vi-vn {
+  --serif-web: 'Noto Serif Web', 'Nom Na Tong', 'Nom Na Tong Web', 'Jigmo Web';
+  --sans-web: 'Noto Sans Web', 'Nom Na Tong', 'Nom Na Tong Web', 'Jigmo Web';
 }
-body.translation-font-sans .zh-cn {
-  font-family: var(--zh-hans-sans-font);
+:is(.ar-sa, .fa-ir, .zlm-arab) {
+  --serif: 'Noto Naskh Arabic';
+  --serif-web: 'Noto Naskh Arabic Web', var(--serif-font);
+  --sans: 'Noto Sans Arabic';
+  --sans-web: 'Noto Sans Arabic Web', var(--sans-font);
 }
-body.translation-font-sans .lzh {
-  font-family: var(--lzh-sans-font);
+:is(.he-il, .yi-de) {
+  --serif: 'Noto Serif Hebrew';
+  --serif-web: 'Noto Serif Hebrew Web', var(--serif-font);
+  --sans: 'Noto Sans Hebrew';
+  --sans-web: 'Noto Sans Hebrew Web', var(--sans-font);
 }
-body.translation-font-sans :is(.zh-hk, .zh-tw) {
-  font-family: var(--zh-hant-sans-font);
+.hi-in {
+  --serif: 'Noto Serif Devanagari';
+  --serif-web: 'Noto Serif Devanagari Web', var(--serif-font);
+  --sans: 'Noto Sans Devanagari';
+  --sans-web: 'Noto Sans Devanagari Web', var(--sans-font);
 }
-body.translation-font-sans .ja-jp {
-  font-family: var(--jp-sans-font);
+.ta-in {
+  --serif: 'Noto Serif Tamil';
+  --serif-web: 'Noto Serif Tamil Web', var(--serif-font);
+  --sans: 'Noto Sans Tamil';
+  --sans-web: 'Noto Sans Tamil Web', var(--sans-font);
+}
+.kn-in {
+  --serif: 'Noto Serif Kannada';
+  --serif-web: 'Noto Serif Kannada Web', var(--serif-font);
+  --sans: 'Noto Sans Kannada';
+  --sans-web: 'Noto Sans Kannada Web', var(--sans-font);
+}
+.th-th {
+  --serif: 'Noto Serif Thai';
+  --serif-web: 'Noto Serif Thai Web', var(--serif-font);
+  --sans: 'Noto Sans Thai';
+  --sans-web: 'Noto Sans Thai Web', var(--sans-font);
+}
+.lo-la {
+  --serif: 'Noto Serif Lao';
+  --serif-web: 'Noto Serif Lao Web', var(--serif-font);
+  --sans: 'Noto Sans Lao';
+  --sans-web: 'Noto Sans Lao Web', var(--sans-font);
+}
+.ka-ge {
+  --serif: 'Noto Serif Georgian';
+  --serif-web: 'Noto Serif Georgian Web', var(--serif-font);
+  --sans: 'Noto Sans Georgian';
+  --sans-web: 'Noto Sans Georgian Web', var(--sans-font);
+}
+.hy-am {
+  --serif: 'Noto Serif Armenian';
+  --serif-web: 'Noto Serif Armenian Web', var(--serif-font);
+  --sans: 'Noto Sans Armenian';
+  --sans-web: 'Noto Sans Armenian Web', var(--sans-font);
+}
+/* Gothic has no Noto serif. */
+.got-de {
+  --serif: 'Noto Sans Gothic';
+  --serif-web: 'Noto Sans Gothic Web', var(--serif-font);
+  --sans: 'Noto Sans Gothic';
+  --sans-web: 'Noto Sans Gothic Web', var(--sans-font);
+}
+/* Menus name every language at once, which is not worth loading every font. */
+.lang-label {
+  --serif-web: Georgia, 'Times New Roman';
+  --sans-web: var(--font-ui);
 }
 
 @media (max-width: 1100px) {

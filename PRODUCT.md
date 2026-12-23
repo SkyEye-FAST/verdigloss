@@ -39,8 +39,8 @@ Verdigloss is a single-page reference desk for searching, comparing, exporting, 
   - Must remain a reference desk, not a dashboard.
   - 100% client-side static SPA: no backend, no user accounts, and no service worker or offline mode.
   - Preserve backward compatibility with legacy 30-character quiz codes alongside versioned `v1.` codes.
-  - Honour CI-enforced bundle and remote-font budgets in `scripts/check-bundle-budget.js` (initial JS <= 350 KiB, largest JS chunk <= 700 KiB, valid language chunk <= 300 KiB, full language chunk <= 1200 KiB, XLSX chunk <= 550 KiB, CSS <= 120 KiB; language JSON and XLSX must remain lazily loaded outside initial route JS; only the two approved remote webfont URLs enforced by the budget script are permitted).
-  - Automated language-data updates regenerate and validate `src/assets/data/quiz-id-map.json` via `pnpm generate-data` and `pnpm validate-data`.
+  - Honour CI-enforced bundle and font budgets in `scripts/check-bundle-budget.js` (initial JS <= 350 KiB, largest JS chunk <= 700 KiB, valid language chunk <= 300 KiB, full language chunk <= 1200 KiB, XLSX chunk <= 550 KiB, CSS <= 120 KiB; language JSON and XLSX must remain lazily loaded outside initial route JS; web fonts are self-hosted subsets, at most 300 KiB each and 6 MiB together, with no remote font URLs).
+  - Automated language-data updates regenerate and validate `src/assets/data/quiz-id-map.json` and `src/assets/fonts/` via `pnpm generate-data` and `pnpm validate-data`.
 
 ## Brand Commitments
 

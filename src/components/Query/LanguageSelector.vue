@@ -95,7 +95,9 @@
               class="size-[1.125rem] accent-accent"
               @change="toggleOption(option.value)"
             />
-            <span class="lang-text sans min-w-0 truncate" :class="option.value.replace(/_/, '-')"
+            <span
+              class="lang-text lang-label sans min-w-0 truncate"
+              :class="option.value.replace(/_/, '-')"
               ><bdi :lang="option.htmlLang">{{ option.label }}</bdi></span
             >
             <code class="font-mono text-[0.75rem] text-content-secondary">{{ option.value }}</code>

@@ -39,8 +39,10 @@ and declares `color-scheme` on the root.
 
 - Titles: always serif, matched to the interface language (`--title-font`). They
   are part of the design, so the serif/sans switch changes translations only.
-- UI: sans stack matched to the interface language; translations use a language-aware serif/sans class;
-  code and keys use the monospace stack.
+- UI: sans stack matched to the interface language; code and keys use the monospace stack.
+- Translations: every language names a serif and a sans font for its script. Installed
+  fonts come first; the web fonts in `src/assets/fonts` load only for languages on the
+  page. Menus that list every language (`.lang-label`) use installed fonts only.
 - Spacing is a four-pixel scale (4–48px), controls are 44px high (slightly less for
   the export formats and phone pagination), radius is 2px, and motion is 90–240ms.
 - Breakpoints: 800px (phone shell), 1100px (narrower gutters) and 1200px (table
