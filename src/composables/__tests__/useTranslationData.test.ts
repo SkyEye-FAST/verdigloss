@@ -24,7 +24,7 @@ it('shares and saves the preference and discards loads from a previous selection
   const full = { en_us: { 'gui.done': 'Done' } } as Record<LanguageCode, Record<string, string>>
   vi.mocked(loadLanguages).mockResolvedValueOnce(full)
   await query!.ensureLanguages(['en_us'])
-  expect(loadLanguages).toHaveBeenLastCalledWith(['en_us'], 'full')
+  expect(loadLanguages).toHaveBeenLastCalledWith(['en_us'], 'full', 'java')
   resolveOld({ en_us: { stone: 'Stone' } } as Record<LanguageCode, Record<string, string>>)
   await oldLoad
   expect(query!.files.value).toEqual(full)

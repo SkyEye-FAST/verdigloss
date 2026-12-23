@@ -2,3 +2,8 @@
   path = src/assets/mc_lang
   url = https://github.com/SkyEye-FAST/mc_lang
   branch = all-languages
+[submodule "src/assets/mcbe_lang"]
+  path = src/assets/mcbe_lang
+  url = https://github.com/SkyEye-FAST/mcbe-chinese-patch
+  branch = all-languages
+  shallow = true

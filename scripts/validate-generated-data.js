@@ -2,6 +2,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { javaLanguageCode } from '../src/data/bedrock-languages.ts'
 import { QUIZ_ID_WIDTH, QUIZ_CODE_VERSION, buildIdMap } from './generate-id-mapping.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -84,6 +85,18 @@ async function main() {
     }
   }
 
+  const bedrockFiles = await fs.readdir(fromRoot('src', 'assets', 'mcbe_lang', 'valid'))
+  const bedrockFullFiles = await fs.readdir(fromRoot('src', 'assets', 'mcbe_lang', 'full'))
+  if (!bedrockFiles.includes('en_US.json') || bedrockFiles.join() !== bedrockFullFiles.join()) {
+    fail('mcbe_lang must have the same languages, English among them, in valid/ and full/.')
+  }
+  const unknown = bedrockFiles.filter(
+    (file) => !languageCodes.includes(javaLanguageCode(path.basename(file, '.json'))),
+  )
+  if (unknown.length) {
+    fail(`src/data/bedrock-languages.ts maps ${unknown.join(', ')} to no Java Edition language.`)
+  }
+
   const [en, zhCn, zhTw] = await Promise.all([
     readJson('src/locales/en.json'),
     readJson('src/locales/zh-cn.json'),
@@ -93,7 +106,7 @@ async function main() {
   assertSameKeys(en, zhTw, 'zh-tw.json')
 
   console.log(
-    `Validated ${englishKeys.length} English keys, ${ids.length} reversible quiz IDs, ${languageCodes.length} language files, and interface locale parity.`,
+    `Validated ${englishKeys.length} English keys, ${ids.length} reversible quiz IDs, ${languageCodes.length} Java Edition and ${bedrockFiles.length} Bedrock Edition languages, and interface locale parity.`,
   )
 }
 

@@ -11,6 +11,7 @@ const budgets = {
   largestJavaScriptChunk: 700 * KiB,
   languageChunk: 300 * KiB,
   fullLanguageChunk: 1200 * KiB,
+  bedrockFullLanguageChunk: 2800 * KiB,
   xlsxChunk: 550 * KiB,
   css: 120 * KiB,
   fontFile: 300 * KiB,
@@ -37,11 +38,15 @@ async function main() {
     .filter((file) => file.endsWith('.js'))
   const allJs = entries.map(([, chunk]) => chunk.file).filter((file) => file.endsWith('.js'))
   const languageFiles = entries
-    .filter(([key]) => key.includes('/mc_lang/valid/'))
+    .filter(([key]) => /\/mc(?:be)?_lang\/valid\//.test(key))
     .map(([, chunk]) => chunk.file)
   const fullLanguageFiles = entries
     .filter(([key]) => key.includes('/mc_lang/full/'))
     .map(([, chunk]) => chunk.file)
+  const bedrockFullLanguageFiles = entries
+    .filter(([key]) => key.includes('/mcbe_lang/full/'))
+    .map(([, chunk]) => chunk.file)
+  const allFullLanguageFiles = [...fullLanguageFiles, ...bedrockFullLanguageFiles]
   const xlsxFiles = entries
     .filter(([key, chunk]) => key.includes('xlsx') || chunk.file.includes('xlsx'))
     .map(([, chunk]) => chunk.file)
@@ -75,11 +80,15 @@ async function main() {
     largestJavaScriptChunk: Math.max(
       0,
       ...(await Promise.all(
-        allJs.filter((file) => !fullLanguageFiles.includes(file)).map(fileSize),
+        allJs.filter((file) => !allFullLanguageFiles.includes(file)).map(fileSize),
       )),
     ),
     largestLanguageChunk: Math.max(0, ...(await Promise.all(languageFiles.map(fileSize)))),
     largestFullLanguageChunk: Math.max(0, ...(await Promise.all(fullLanguageFiles.map(fileSize)))),
+    largestBedrockFullLanguageChunk: Math.max(
+      0,
+      ...(await Promise.all(bedrockFullLanguageFiles.map(fileSize))),
+    ),
     largestXlsxChunk: Math.max(0, ...(await Promise.all(xlsxFiles.map(fileSize)))),
     css: (await Promise.all(cssFiles.map(fileSize))).reduce((total, size) => total + size, 0),
     largestFontFile: Math.max(0, ...fontSizes),
@@ -91,6 +100,11 @@ async function main() {
     ['largestJavaScriptChunk', measurements.largestJavaScriptChunk, budgets.largestJavaScriptChunk],
     ['largestLanguageChunk', measurements.largestLanguageChunk, budgets.languageChunk],
     ['largestFullLanguageChunk', measurements.largestFullLanguageChunk, budgets.fullLanguageChunk],
+    [
+      'largestBedrockFullLanguageChunk',
+      measurements.largestBedrockFullLanguageChunk,
+      budgets.bedrockFullLanguageChunk,
+    ],
     ['largestXlsxChunk', measurements.largestXlsxChunk, budgets.xlsxChunk],
     ['css', measurements.css, budgets.css],
     ['largestFontFile', measurements.largestFontFile, budgets.fontFile],
@@ -101,11 +115,11 @@ async function main() {
   }
   if (xlsxFiles.some((file) => initialFiles.includes(file)))
     throw new Error('XLSX is included in initial route JavaScript.')
-  if ([...languageFiles, ...fullLanguageFiles].some((file) => initialFiles.includes(file)))
+  if ([...languageFiles, ...allFullLanguageFiles].some((file) => initialFiles.includes(file)))
     throw new Error('Language data is included in initial route JavaScript.')
   console.log(
     JSON.stringify(
-      { budgets, measurements, initialFiles, languageFiles, fullLanguageFiles, xlsxFiles },
+      { budgets, measurements, initialFiles, languageFiles, allFullLanguageFiles, xlsxFiles },
       null,
       2,
     ),

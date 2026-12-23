@@ -39,7 +39,7 @@ Verdigloss is a single-page reference desk for searching, comparing, exporting, 
   - Must remain a reference desk, not a dashboard.
   - 100% client-side static SPA: no backend, no user accounts, and no service worker or offline mode.
   - Preserve backward compatibility with legacy 30-character quiz codes alongside versioned `v1.` codes.
-  - Honour CI-enforced bundle and font budgets in `scripts/check-bundle-budget.js` (initial JS <= 350 KiB, largest JS chunk <= 700 KiB, valid language chunk <= 300 KiB, full language chunk <= 1200 KiB, XLSX chunk <= 550 KiB, CSS <= 120 KiB; language JSON and XLSX must remain lazily loaded outside initial route JS; web fonts are self-hosted subsets, at most 300 KiB each and 6 MiB together, with no remote font URLs).
+  - Honour CI-enforced bundle and font budgets in `scripts/check-bundle-budget.js` (initial JS <= 350 KiB, largest JS chunk <= 700 KiB, valid language chunk <= 300 KiB, full language chunk <= 1200 KiB, full Bedrock Edition language chunk <= 2800 KiB, XLSX chunk <= 550 KiB, CSS <= 120 KiB; language JSON and XLSX must remain lazily loaded outside initial route JS; web fonts are self-hosted subsets, at most 300 KiB each and 6 MiB together, with no remote font URLs).
   - Automated language-data updates regenerate and validate `src/assets/data/quiz-id-map.json` and `src/assets/fonts/` via `pnpm generate-data` and `pnpm validate-data`.
 
 ## Brand Commitments
@@ -52,6 +52,7 @@ Verdigloss is a single-page reference desk for searching, comparing, exporting, 
 ## Evidence on Hand
 
 - Official Minecraft Java Edition language files (`valid/` and `full/`) in `src/assets/mc_lang/` (tracked via `src/assets/mc_lang/version.txt` and `src/assets/mc_lang/summary.json`; currently synced to `26.4.1`).
+- Bedrock Edition language files (`valid/` and `full/`, 29 languages) in `src/assets/mcbe_lang/` (tracked via `src/assets/mcbe_lang/version.txt`; currently `26.71`).
 - Deterministic quiz ID mapping and difficulty ratings in `src/assets/data/quiz-id-map.json`, `src/assets/data/id.json`, and `src/assets/data/rating.json`.
 - Colour reference data and dye icon definitions in `src/components/Extra/ColorTable/` and `src/features/colors/color-data.ts`.
 - Interface architecture specification in `docs/phase-three-interface-spec.md`.

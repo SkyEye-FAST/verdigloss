@@ -35,9 +35,11 @@ jobs:
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Update the language-data submodule deliberately
+      - name: Update the language-data submodules deliberately
         run: |
           git submodule sync --recursive
+          # The shallow clone of this repository only knows its default branch.
+          git -C src/assets/mcbe_lang remote set-branches origin all-languages
           git submodule update --init --remote --recursive
 
       - name: Regenerate derived data
@@ -66,7 +68,7 @@ jobs:
 
       - name: Commit and push updated language data
         run: |
-          git add src/assets/mc_lang src/assets/data/quiz-id-map.json src/assets/fonts
+          git add src/assets/mc_lang src/assets/mcbe_lang src/assets/data/quiz-id-map.json src/assets/fonts
           if git diff --cached --quiet; then
             echo "Language data is already current."
             exit 0

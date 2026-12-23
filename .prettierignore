@@ -8,5 +8,6 @@ node_modules/
 *.tsbuildinfo
 pnpm-lock.yaml
 src/assets/mc_lang/
+src/assets/mcbe_lang/
 auto-imports.d.ts
 components.d.ts

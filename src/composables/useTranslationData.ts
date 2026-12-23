@@ -1,7 +1,9 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import type { LanguageCode } from '@/data/languages'
 import {
+  isInBedrock,
   loadLanguages,
+  type Edition,
   type LanguageFile,
   type LanguageDataSource,
 } from '@/services/translation-data'
@@ -11,7 +13,7 @@ const preferenceKey = 'verdigloss:useFullLanguageFiles:v1'
 const useFullLanguageFiles = ref(readBooleanPreference(preferenceKey, false))
 watch(useFullLanguageFiles, (value) => writeStoredValue(preferenceKey, value), { flush: 'sync' })
 
-export function useTranslationData() {
+export function useTranslationData(edition: Edition = 'java') {
   const files = shallowRef<Partial<Record<LanguageCode, LanguageFile>>>({})
   const source = computed<LanguageDataSource>(() => (useFullLanguageFiles.value ? 'full' : 'valid'))
   let generation = 0
@@ -26,10 +28,12 @@ export function useTranslationData() {
   )
 
   async function ensureLanguages(codes: readonly LanguageCode[]) {
-    const missing = codes.filter((code) => !files.value[code])
+    const missing = codes.filter(
+      (code) => !files.value[code] && (edition === 'java' || isInBedrock(code)),
+    )
     if (!missing.length) return
     const revision = generation
-    const loaded = await loadLanguages(missing, source.value)
+    const loaded = await loadLanguages(missing, source.value, edition)
     if (revision !== generation) return
     files.value = { ...files.value, ...loaded }
   }

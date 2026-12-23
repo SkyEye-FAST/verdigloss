@@ -35,7 +35,7 @@ You can use Verdigloss at the following links:
 
 Verdigloss supports Node.js 24.15 or later in the Node.js 24 release line and uses pnpm 11.10.0 through Corepack. Git with submodule support is required for the Minecraft language data.
 
-1. Clone this repository and its language-data submodule:
+1. Clone this repository and its language-data submodules:
 
    ```shell
    git clone --recurse-submodules https://github.com/SkyEye-FAST/verdigloss.git
@@ -57,7 +57,7 @@ Verdigloss supports Node.js 24.15 or later in the Node.js 24 release line and us
 
 4. Open your browser and go to `http://localhost:5173/`.
 
-If the repository was cloned without the data submodule, run:
+If the repository was cloned without the data submodules, run:
 
 ```shell
 git submodule update --init --recursive
@@ -107,6 +107,8 @@ Every translation is shown in a serif or sans-serif font made for its script: No
 
 The `src/assets/mc_lang` submodule tracks the `all-languages` branch of [mc_lang](https://github.com/SkyEye-FAST/mc_lang), which holds every in-game language. Its `languages.json` drives the language list, so languages added to the game appear without code changes. Query and table pages use filtered `valid/` files by default; enable **Use full language files** on either page to search, compare, and export all entries from `full/`. The preference is shared between both pages and saved in the browser. The quiz uses `valid/` and offers only the featured languages in `src/data/languages.ts`. `src/assets/data/quiz-id-map.json` maps every filtered English translation key to a deterministic, collision-checked seven-character base-62 ID.
 
+The `src/assets/mcbe_lang` submodule tracks the `all-languages` branch of [mcbe-chinese-patch](https://github.com/SkyEye-FAST/mcbe-chinese-patch), which holds the original text of the latest Bedrock Edition release in its 29 languages, laid out in `valid/` and `full/` in the same way. `src/data/bedrock-languages.ts` maps the Bedrock Edition language names to the Java Edition codes.
+
 New links use `v1.<id>.<id>...`. They can be decoded without random state; legacy 30-character links continue to use the preserved legacy map where available. A quiz question is eligible only when its target-language value is non-empty and differs from English.
 
 After updating language data, run:
@@ -127,7 +129,7 @@ pnpm test:e2e
 
 `CI` runs for every push and pull request with read-only permissions. It checks the submodule checkout, frozen install, generated data, formatting, lint, types, unit tests, production bundle, bundle budgets, and Playwright tests. Failed browser tests retain their trace, screenshot, video, and HTML report.
 
-The scheduled **Update language data** workflow can also be run manually. It updates the submodule, regenerates and formats only the quiz map, runs the complete validation sequence, then commits and pushes the changed language data directly to `master`. If the language data is already current, it exits without creating a commit.
+The scheduled **Update language data** workflow can also be run manually. It updates both submodules, regenerates the fonts and the quiz map, runs the complete validation sequence, then commits and pushes the changed language data directly to `master`. If the language data is already current, it exits without creating a commit.
 
 Vercel serves the Vite SPA via `vercel.json`; application routes such as `/table`, `/table/color`, `/quiz`, and `/quiz/:code` are safe to open directly or refresh. No service worker is installed because offline behavior is not implemented or tested.
 

@@ -1,7 +1,9 @@
+import { javaLanguageCode } from '@/data/bedrock-languages'
 import { isLanguageCode, type LanguageCode } from '@/data/languages'
 
 export type LanguageFile = Readonly<Record<string, string>>
 export type LanguageDataSource = 'valid' | 'full'
+export type Edition = 'java' | 'bedrock'
 export class TranslationDataError extends Error {
   constructor(
     public readonly language: string,
@@ -15,7 +17,12 @@ export class TranslationDataError extends Error {
 
 type Loader = () => Promise<LanguageFile>
 const modules = import.meta.glob<LanguageFile>(
-  ['@/assets/mc_lang/valid/*.json', '@/assets/mc_lang/full/*.json'],
+  [
+    '@/assets/mc_lang/valid/*.json',
+    '@/assets/mc_lang/full/*.json',
+    '@/assets/mcbe_lang/valid/*.json',
+    '@/assets/mcbe_lang/full/*.json',
+  ],
   {
     eager: false,
     import: 'default',
@@ -23,8 +30,21 @@ const modules = import.meta.glob<LanguageFile>(
 )
 const cache = new Map<string, Promise<LanguageFile>>()
 
-function loaderFor(language: LanguageCode, source: LanguageDataSource): Loader {
-  const loader = modules[`/src/assets/mc_lang/${source}/${language}.json`]
+/** Bedrock Edition has fewer languages, and its files keep their own names, such as `zh_CN`. */
+const bedrockNames = new Map(
+  Object.keys(modules).flatMap((path) => {
+    const name = /\/mcbe_lang\/valid\/(.+)\.json$/.exec(path)?.[1]
+    return name ? [[javaLanguageCode(name), name] as const] : []
+  }),
+)
+export const isInBedrock = (language: LanguageCode) => bedrockNames.has(language)
+
+function loaderFor(language: LanguageCode, source: LanguageDataSource, edition: Edition): Loader {
+  const file =
+    edition === 'java'
+      ? `mc_lang/${source}/${language}`
+      : `mcbe_lang/${source}/${bedrockNames.get(language)}`
+  const loader = modules[`/src/assets/${file}.json`]
   if (!loader) throw new TranslationDataError(language)
   return loader
 }
@@ -32,13 +52,14 @@ function loaderFor(language: LanguageCode, source: LanguageDataSource): Loader {
 export function loadLanguage(
   language: LanguageCode,
   source: LanguageDataSource = 'valid',
+  edition: Edition = 'java',
 ): Promise<LanguageFile> {
-  const cacheKey = `${source}:${language}`
+  const cacheKey = `${edition}:${source}:${language}`
   const cached = cache.get(cacheKey)
   if (cached) return cached
   let loader: Loader
   try {
-    loader = loaderFor(language, source)
+    loader = loaderFor(language, source, edition)
   } catch (cause) {
     return Promise.reject(cause)
   }
@@ -53,9 +74,12 @@ export function loadLanguage(
 export async function loadLanguages(
   languages: readonly LanguageCode[],
   source: LanguageDataSource = 'valid',
+  edition: Edition = 'java',
 ): Promise<Record<LanguageCode, LanguageFile>> {
   const entries = await Promise.all(
-    languages.map(async (language) => [language, await loadLanguage(language, source)] as const),
+    languages.map(
+      async (language) => [language, await loadLanguage(language, source, edition)] as const,
+    ),
   )
   return Object.fromEntries(entries) as Record<LanguageCode, LanguageFile>
 }

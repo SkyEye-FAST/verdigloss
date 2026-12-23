@@ -7,7 +7,7 @@ import { splitTrailingAnnotation } from '@/features/colors/color-data'
 import { getSearchIndex, SearchIndex } from '@/features/query/search-index'
 import { clampPage, filterTranslationKeys, pageKeys } from '@/features/table/table-data'
 import { getPageWindow } from '@/features/table/pagination'
-import { loadLanguage, TranslationDataError } from '@/services/translation-data'
+import { isInBedrock, loadLanguage, TranslationDataError } from '@/services/translation-data'
 import {
   exportFilename,
   serializeCsv,
@@ -37,6 +37,19 @@ describe('phase-two data boundaries', () => {
       { key: 'item.apple', matchedValue: '', mode: 'source', language: 'en_us' },
     ])
     expect(getSearchIndex('en_us', { stone: 'Stone' }).search('key', 'stone')).toHaveLength(1)
+  })
+
+  it('loads Bedrock Edition separately, under the Java Edition language codes', async () => {
+    const java = await loadLanguage('zh_cn')
+    const bedrock = await loadLanguage('zh_cn', 'valid', 'bedrock')
+    expect(java['block.minecraft.stone']).toBe('石头')
+    expect(bedrock['tile.stone.stone.name']).toBe('石头')
+    expect(bedrock['block.minecraft.stone']).toBeUndefined()
+    expect(isInBedrock('no_no')).toBe(true)
+    expect(isInBedrock('lzh')).toBe(false)
+    await expect(loadLanguage('lzh', 'valid', 'bedrock')).rejects.toBeInstanceOf(
+      TranslationDataError,
+    )
   })
 
   it('keeps filtered and full language data and search indexes separate', async () => {
