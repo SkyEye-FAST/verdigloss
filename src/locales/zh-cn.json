@@ -42,7 +42,7 @@
   },
   "not_found": {
     "description": "此页面不存在。",
-    "heading": "404 · 页面未找到",
+    "heading": "404 页面未找到",
     "return_home": "返回 Verdigloss",
     "title": "找不到页面"
   },
@@ -144,6 +144,7 @@
       "share_failure": "无法分享测验结果。",
       "unsupported_code": "请输入完整且受支持的题组编号。"
     },
+    "example": "作答示例",
     "feedback": {
       "code_copied": "已复制题组编号。"
     },
@@ -155,7 +156,6 @@
       "quiz": "测验门户",
       "table": "表格页面"
     },
-    "or": "或",
     "portal_description": "选择目标语言，然后生成随机题组或输入他人分享的题组编号。",
     "random_quiz": "生成随机题组",
     "restart": "再来一组",
@@ -235,6 +235,6 @@
     },
     "title": "Minecraft 标准译名表",
     "use_pagination": "使用分页",
-    "version_credit": "Java版 {version} · {author}"
+    "version_credit": "Java版 {version}，{author}"
   }
 }

@@ -17,11 +17,16 @@
         aria-hidden="true"
       ></div>
     </div>
-    <div class="quiz-container" :aria-busy="loadingQuestions">
+    <div
+      class="quiz-container page-frame"
+      :class="{ 'quiz-container--summary': showSummary }"
+      :aria-busy="loadingQuestions"
+    >
       <p v-if="loadingQuestions" class="quiz-loading" role="status" aria-live="polite">
         {{ $t('quiz.active.loading') }}
       </p>
-      <p v-if="routeError" role="alert" class="quiz-route-error">
+      <p v-if="routeError" role="alert" class="page-state">
+        <i-material-symbols-search-off aria-hidden="true" />
         {{ routeError }}
       </p>
       <div class="quiz-info" v-show="!loadingQuestions && !showSummary && !routeError">
@@ -44,7 +49,7 @@
                 time: formatTime(remainingTime),
               })
             "
-            >{{ formatTime(remainingTime) }}</span
+            ><i-material-symbols-timer aria-hidden="true" />{{ formatTime(remainingTime) }}</span
           >
         </div>
         <Transition :name="shouldAnimateQuestion ? 'motion-replace' : ''" mode="out-in">
@@ -75,31 +80,7 @@
                 <span aria-hidden="true">{{ currentQuestion?.rating.toFixed(2) }}</span>
               </p>
             </div>
-            <div
-              class="quiz-boxes"
-              :class="queryLang"
-              role="group"
-              :aria-label="$t('quiz.active.character_states')"
-            >
-              <div
-                v-for="(box, index) in boxes"
-                :key="index"
-                class="translation-character"
-                :class="[targetLanguage.typographyClass, box.state, { dark: isDarkMode }]"
-                role="img"
-                :aria-labelledby="`quiz-character-${currentIndex}-${index}`"
-              >
-                <span aria-hidden="true">{{ box.char }}</span>
-                <span :id="`quiz-character-${currentIndex}-${index}`" class="sr-only">
-                  <span v-if="box.char" :lang="targetLanguage.htmlLang">{{ box.char }}</span>
-                  <span v-else>{{ $t('quiz.active.blank_character') }}</span>
-                  <span
-                    >{{ $t('quiz.active.character_state_separator')
-                    }}{{ $t(`quiz.character_state.${box.state}`) }}</span
-                  >
-                </span>
-              </div>
-            </div>
+            <CharacterSlots :boxes="boxes" :language="targetLanguage" />
             <p
               v-if="characterFeedback"
               class="sr-only"
@@ -109,28 +90,7 @@
             >
               {{ characterFeedback }}
             </p>
-            <ul class="state-legend" :aria-label="$t('quiz.active.state_legend')">
-              <li>
-                <span class="state-swatch correct" aria-hidden="true"></span
-                >{{ $t('quiz.character_state.correct') }}
-              </li>
-              <li>
-                <span class="state-swatch present" aria-hidden="true"></span
-                >{{ $t('quiz.character_state.present') }}
-              </li>
-              <li>
-                <span class="state-swatch absent" aria-hidden="true"></span
-                >{{ $t('quiz.character_state.absent') }}
-              </li>
-              <li>
-                <span class="state-swatch hinted" aria-hidden="true"></span
-                >{{ $t('quiz.character_state.hinted') }}
-              </li>
-              <li>
-                <span class="state-swatch hinted-correct" aria-hidden="true"></span
-                >{{ $t('quiz.character_state.hinted-correct') }}
-              </li>
-            </ul>
+            <StateLegend class="question-legend" :aria-label="$t('quiz.active.state_legend')" />
           </section>
         </Transition>
       </div>
@@ -148,7 +108,7 @@
           ref="inputRef"
           v-model="inputText"
           autocomplete="off"
-          class="quiz-input"
+          class="quiz-input control"
           :class="[targetLanguage.typographyClass, 'sans']"
           :lang="targetLanguage.htmlLang"
           :placeholder="$t('quiz.answer_placeholder')"
@@ -164,87 +124,93 @@
 
       <div class="quiz-controls" v-if="!loadingQuestions && !showSummary && !routeError">
         <button
-          class="quiz-hint-btn interactive-control"
+          class="quiz-hint-btn control interactive-control"
           type="button"
           :disabled="!canHint || isLocked"
           @click="showHint"
         >
+          <i-material-symbols-lightbulb-outline aria-hidden="true" />
           {{ $t('quiz.hint') }}
         </button>
         <button
-          class="quiz-skip-btn interactive-control"
+          class="quiz-skip-btn control interactive-control"
           type="button"
           :disabled="isLocked"
           @click="skipQuestion"
         >
+          <i-material-symbols-skip-next aria-hidden="true" />
           {{ $t('quiz.skip') }}
         </button>
       </div>
 
       <div class="quiz-summary" v-if="showSummary && !routeError">
-        <h2 ref="summaryRef" class="quiz-title" :class="currentLang.toLowerCase()" tabindex="-1">
-          {{ $t('quiz.complete') }}
-        </h2>
-        <div class="summary-statistics">
-          <div v-if="isTimerMode" class="summary-info">
-            <i-material-symbols-timer style="font-size: smaller" aria-hidden="true" />
-            <span class="summary-label">{{
-              $t('quiz.summary.used_time', { time: formatTime(usedTime) })
-            }}</span>
+        <div class="quiz-summary__overview">
+          <h2 ref="summaryRef" class="quiz-title page-title" tabindex="-1">
+            {{ $t('quiz.complete') }}
+          </h2>
+          <ul v-if="isTimerMode || queryLang === 'zh_cn'" class="summary-statistics">
+            <li v-if="isTimerMode">
+              <i-material-symbols-timer aria-hidden="true" />
+              {{ $t('quiz.summary.used_time', { time: formatTime(usedTime) }) }}
+            </li>
+            <template v-if="queryLang === 'zh_cn'">
+              <li>
+                <i-material-symbols-star aria-hidden="true" />
+                {{ $t('quiz.summary.level', { level: totalLevel.toFixed(2) }) }}
+              </li>
+              <li>
+                <i-material-symbols-stars aria-hidden="true" />
+                {{ $t('quiz.summary.score', { score: totalScore.toFixed(2) }) }}
+              </li>
+            </template>
+          </ul>
+          <div class="quiz-summary-buttons">
+            <button
+              class="control control--primary interactive-control"
+              type="button"
+              @click="restartQuiz"
+            >
+              {{ $t('quiz.restart') }}
+            </button>
+            <button class="control interactive-control" type="button" @click="returnToPortal">
+              {{ $t('quiz.return') }}
+            </button>
           </div>
-          <div class="summary-info" v-if="queryLang === 'zh_cn'">
-            <i-material-symbols-star style="font-size: smaller" aria-hidden="true" />
-            <span class="summary-label">{{
-              $t('quiz.summary.level', { level: totalLevel.toFixed(2) })
-            }}</span>
-            <i-material-symbols-stars style="font-size: smaller" aria-hidden="true" />
-            <span class="summary-label">{{
-              $t('quiz.summary.score', { score: totalScore.toFixed(2) })
-            }}</span>
+          <div class="quiz-share">
+            <div class="quiz-code-container">
+              <code class="quiz-code">{{ quizCode }}</code>
+              <span class="quiz-code-actions">
+                <button
+                  class="control control--quiet interactive-control"
+                  type="button"
+                  :aria-label="
+                    isCopied ? $t('quiz.feedback.code_copied') : $t('quiz.actions.copy_code')
+                  "
+                  @click="copyCode"
+                >
+                  <Transition name="motion-icon" mode="out-in">
+                    <i-material-symbols-check v-if="isCopied" key="check" aria-hidden="true" />
+                    <i-material-symbols-content-copy v-else key="copy" aria-hidden="true" />
+                  </Transition>
+                </button>
+                <button
+                  v-if="canShare"
+                  class="control control--quiet interactive-control"
+                  type="button"
+                  :aria-label="$t('quiz.actions.share_result')"
+                  @click="shareResult"
+                >
+                  <i-material-symbols-share aria-hidden="true" />
+                </button>
+              </span>
+            </div>
+            <p class="quiz-feedback" aria-live="polite">
+              {{ isCopied ? $t('quiz.feedback.code_copied') : '' }}
+            </p>
+            <p v-if="actionError" role="alert" class="quiz-route-error">
+              {{ actionError }}
+            </p>
           </div>
-        </div>
-        <div class="quiz-summary-buttons">
-          <button class="button interactive-control" type="button" @click="restartQuiz">
-            {{ $t('quiz.restart') }}
-          </button>
-          <button class="button interactive-control" type="button" @click="returnToPortal">
-            {{ $t('quiz.return') }}
-          </button>
-        </div>
-        <div class="quiz-share">
-          <div class="quiz-code-container">
-            <code class="quiz-code">{{ quizCode }}</code>
-            <span class="quiz-code-actions">
-              <button
-                class="interactive-control"
-                type="button"
-                :aria-label="
-                  isCopied ? $t('quiz.feedback.code_copied') : $t('quiz.actions.copy_code')
-                "
-                @click="copyCode"
-              >
-                <Transition name="motion-icon" mode="out-in">
-                  <i-material-symbols-check v-if="isCopied" key="check" aria-hidden="true" />
-                  <i-material-symbols-content-copy v-else key="copy" aria-hidden="true" />
-                </Transition>
-              </button>
-              <button
-                v-if="canShare"
-                class="interactive-control"
-                type="button"
-                :aria-label="$t('quiz.actions.share_result')"
-                @click="shareResult"
-              >
-                <i-material-symbols-share aria-hidden="true" />
-              </button>
-            </span>
-          </div>
-          <p class="quiz-feedback" aria-live="polite">
-            {{ isCopied ? $t('quiz.feedback.code_copied') : '' }}
-          </p>
-          <p v-if="actionError" role="alert" class="quiz-route-error">
-            {{ actionError }}
-          </p>
         </div>
         <div
           class="quiz-summary-table-wrapper"
@@ -252,7 +218,7 @@
           tabindex="0"
           :aria-label="$t('quiz.summary.results_region')"
         >
-          <table class="quiz-summary-table">
+          <table class="quiz-summary-table data-table">
             <colgroup>
               <col class="summary-source-column" />
               <col class="summary-translation-column" />
@@ -263,7 +229,7 @@
                 $t('quiz.summary.caption')
               }}
             </caption>
-            <thead :class="currentLang.toLowerCase()">
+            <thead>
               <tr>
                 <th scope="col">{{ $t('quiz.source') }}</th>
                 <th scope="col">{{ $t('quiz.translation') }}</th>
@@ -280,11 +246,8 @@
                   <span
                     v-for="(char, i) in question.translationChars"
                     :key="i"
-                    class="transl"
-                    :class="[
-                      questionResults[question.key]?.states[i] || 'empty',
-                      { dark: isDarkMode },
-                    ]"
+                    class="transl character-state"
+                    :class="questionResults[question.key]?.states[i] || 'empty'"
                     >{{ char }}</span
                   >
                 </td>
@@ -309,8 +272,6 @@ import { useRoute, useRouter } from 'vue-router'
 import legacyQuizIdMap from '@/assets/data/id.json'
 import quizIdData from '@/assets/data/quiz-id-map.json'
 import ratingData from '@/assets/data/rating.json'
-import { useDarkMode } from '@/composables/useDarkMode'
-import { useLocale } from '@/composables/useLocale'
 import { languageByCode, languageRegistry, type LanguageCode } from '@/data/languages'
 import { matchCharacters, type CharacterState } from '@/domain/matching'
 import {
@@ -335,8 +296,10 @@ import { loadLanguages, type LanguageFile } from '@/services/translation-data'
 import { copyText, shareContent } from '@/utils/sharing'
 import { getSegmentedText } from '@/utils/text'
 
+import CharacterSlots from './Quiz/CharacterSlots.vue'
+import StateLegend from './Quiz/StateLegend.vue'
+
 const { t } = useI18n()
-const { locale: currentLang } = useLocale()
 const languageFiles = shallowRef<Partial<Record<LanguageCode, LanguageFile>>>({})
 
 interface Question {
@@ -360,8 +323,6 @@ interface StoredQuestionResult {
 
 const route = useRoute()
 const router = useRouter()
-
-const { isDarkMode } = useDarkMode()
 
 const currentIndex = ref(0)
 const inputText = ref('')
@@ -731,15 +692,14 @@ onUnmounted(() => {
 
 <style scoped>
 .translation-quiz-sub {
-  --app-bar-offset: 64px;
-  min-height: calc(100dvh - var(--app-bar-offset));
+  min-height: calc(100dvh - var(--app-bar-height));
 }
 
 .progress-bar {
   position: sticky;
   z-index: 45;
-  top: var(--app-bar-offset);
-  height: 4px;
+  top: var(--app-bar-height);
+  height: 3px;
   background: var(--border);
 }
 
@@ -754,52 +714,58 @@ onUnmounted(() => {
   display: grid;
   align-content: center;
   justify-items: center;
-  gap: var(--space-3);
-  width: min(calc(100% - 2rem), 64rem);
-  min-height: calc(100dvh - var(--app-bar-offset) - 4px);
-  margin: 0 auto;
-  padding: clamp(1.5rem, 5vh, 3.5rem) 0 max(3rem, env(keyboard-inset-height, 0px));
+  gap: var(--space-4);
+  min-height: calc(100dvh - var(--app-bar-height) - 3px);
+  padding-block: clamp(1.5rem, 5vh, 3.5rem) max(3rem, env(keyboard-inset-height, 0px));
+}
+
+.quiz-container--summary {
+  align-content: start;
+  padding-block: var(--space-8) var(--space-12);
 }
 
 .quiz-loading,
 .quiz-route-error {
-  width: min(100%, 42rem);
   margin: 0;
-  padding: var(--space-4);
-  border-left: 4px solid var(--info);
-  background: color-mix(in srgb, var(--info) 8%, var(--surface));
   color: var(--text-secondary);
 }
 
 .quiz-route-error {
-  border-color: var(--error);
-  background: color-mix(in srgb, var(--error) 8%, var(--surface));
+  max-width: 42rem;
   color: var(--error);
+  font-weight: 600;
 }
 
-.quiz-info {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  text-align: center;
-}
-
+.quiz-info,
 .quiz-question-content {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
-  gap: var(--space-3);
+  gap: var(--space-5);
   width: 100%;
+  max-width: 64rem;
+  text-align: center;
 }
 
 .quiz-status {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-4);
+  gap: var(--space-5);
+  font-variant-numeric: tabular-nums;
 }
+
 .quiz-progress {
-  color: var(--muted);
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.timer {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--warning);
+  font-weight: 700;
 }
 
 .info {
@@ -809,22 +775,19 @@ onUnmounted(() => {
   width: 100%;
 }
 
-.timer {
-  color: var(--warning);
-  font: 700 1.1rem var(--monospace-font);
-}
-
 .source {
   max-width: 100%;
   margin: 0;
   font: 700 clamp(2rem, 6vw, 4.25rem)/1.08 var(--serif-font);
+  letter-spacing: -0.02em;
   overflow-wrap: anywhere;
 }
 
 .key {
   max-width: 100%;
+  margin: 0;
   color: var(--muted);
-  font: clamp(0.78rem, 2vw, 1.05rem) var(--monospace-font);
+  font: clamp(0.8rem, 2vw, 1.05rem) var(--monospace-font);
   overflow-wrap: anywhere;
 }
 
@@ -836,96 +799,12 @@ onUnmounted(() => {
 
 .rating-stars {
   display: inline-flex;
-  font-size: smaller;
+  color: var(--warning);
 }
 
-.quiz-boxes {
-  display: flex;
-  flex-wrap: wrap;
+.question-legend {
   justify-content: center;
-  gap: clamp(0.3rem, 1vw, 0.55rem);
-  width: 100%;
-}
-
-.translation-character {
-  display: grid;
-  place-items: center;
-  inline-size: clamp(2.7rem, 6vw, 5.2rem);
-  block-size: clamp(3rem, 7vw, 5.4rem);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface-subtle);
-  color: var(--text);
-  font-size: clamp(1.25rem, 3vw, 2.2rem);
-  transition:
-    background-color var(--motion-fast) var(--ease-standard),
-    border-color var(--motion-fast) var(--ease-standard),
-    color var(--motion-fast) var(--ease-standard),
-    transform var(--motion-fast) var(--ease-emphasized);
-}
-
-.translation-character.correct,
-.transl.correct,
-.state-swatch.correct {
-  border-color: var(--success);
-  background: color-mix(in srgb, var(--success) 24%, var(--surface));
-}
-
-.translation-character.correct {
-  transform: scale(1.03);
-}
-
-.translation-character.present,
-.transl.present,
-.state-swatch.present {
-  border-color: var(--warning);
-  background: color-mix(in srgb, var(--warning) 24%, var(--surface));
-}
-
-.translation-character.absent,
-.transl.absent,
-.state-swatch.absent {
-  border-color: var(--error);
-  background: color-mix(in srgb, var(--error) 18%, var(--surface));
-}
-
-.translation-character.hinted,
-.transl.hinted,
-.state-swatch.hinted {
-  border-color: var(--error);
-  background: color-mix(in srgb, var(--error) 28%, var(--surface));
-}
-
-.translation-character.hinted-correct,
-.transl.hinted-correct,
-.state-swatch.hinted-correct {
-  border-color: var(--info);
-  background: color-mix(in srgb, var(--info) 24%, var(--surface));
-}
-
-.state-legend {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-3);
-  margin: 0;
-  padding: 0;
-  color: var(--muted);
-  font-size: 0.78rem;
-  list-style: none;
-}
-
-.state-legend li {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.state-swatch {
-  width: 0.8rem;
-  height: 0.8rem;
-  border: 1px solid var(--border-strong);
-  border-radius: 2px;
+  font-size: 0.8rem;
 }
 
 .quiz-input,
@@ -936,10 +815,6 @@ onUnmounted(() => {
 .quiz-input {
   min-height: 3.5rem;
   padding: 0.65rem 1rem;
-  border: 2px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  color: var(--text);
   font-size: clamp(1.05rem, 2.5vw, 1.35rem);
   text-align: center;
   scroll-margin-bottom: 40dvh;
@@ -951,149 +826,86 @@ onUnmounted(() => {
   gap: var(--space-3);
 }
 
-.quiz-controls button,
-.quiz-summary-buttons .button,
-.quiz-code-actions button {
-  min-height: var(--control-height);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-  font-weight: 700;
-}
-
-.quiz-controls button:hover,
-.quiz-summary-buttons .button:hover,
-.quiz-code-actions button:hover {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.quiz-title {
-  margin: 0;
-  color: var(--text);
-  font: 700 clamp(2rem, 5vw, 3rem)/1.1 var(--serif-font);
-  text-align: center;
-}
-
-.quiz-summary {
-  display: grid;
-  justify-items: center;
-  gap: var(--space-4);
-  width: 100%;
-}
-
-.quiz-summary .quiz-title {
-  scroll-margin-top: calc(var(--app-bar-offset) + var(--space-6));
-}
-
-.summary-statistics {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-3);
-}
-
-.summary-info {
+.quiz-controls button {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  color: var(--text-secondary);
+  font-weight: 600;
 }
 
-.quiz-summary-table-wrapper {
-  width: 100%;
-  overflow-x: auto;
-  border: 1px solid var(--border);
-  background: var(--surface);
-}
-
-.quiz-summary-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  table-layout: fixed;
-}
-
-.quiz-summary-table th,
-.quiz-summary-table td {
-  padding: 0.65rem 0.75rem;
-  border-right: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface);
-  text-align: left;
-  vertical-align: top;
-  overflow-wrap: anywhere;
-}
-
-.summary-source-column {
-  width: 38%;
-}
-.summary-translation-column {
-  width: 42%;
-}
-.summary-status-column {
-  width: 20%;
-}
-
-.quiz-summary-table th {
-  position: sticky;
-  z-index: 2;
-  top: 0;
-  background: var(--surface-subtle);
-}
-
-.quiz-summary-table tr:nth-child(even) td {
-  background: color-mix(in srgb, var(--surface-subtle) 72%, var(--surface));
-}
-
-.transl {
-  display: inline-block;
-  min-width: 1.15em;
-  margin: 1px;
-  padding: 0.08rem 0.16rem;
-  border-radius: 2px;
-  text-align: center;
-}
-
-.status-cell {
-  font-weight: 700;
-}
-
-.quiz-share {
+.quiz-summary {
   display: grid;
-  justify-items: center;
+  grid-template-columns: minmax(17rem, 25rem) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(var(--space-6), 4vw, 4.5rem);
+  width: 100%;
+}
+
+.quiz-summary__overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+}
+
+.quiz-title {
+  scroll-margin-top: calc(var(--app-bar-height) + var(--space-6));
+}
+
+.summary-statistics {
+  display: grid;
   gap: var(--space-2);
-  width: min(100%, 48rem);
+  margin: 0;
+  padding: 0;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.summary-statistics li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.summary-statistics svg {
+  color: var(--accent);
+}
+
+.quiz-summary-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.quiz-summary-buttons button {
+  padding-inline: var(--space-4);
+  font-weight: 600;
 }
 
 .quiz-code-container {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
   gap: var(--space-2);
-  width: 100%;
-  padding: var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-subtle);
 }
 
 .quiz-code {
   min-width: 0;
-  font: 0.75rem/1.5 var(--monospace-font);
+  padding-top: 0.7rem;
+  color: var(--text-secondary);
+  font: 0.8rem/1.5 var(--monospace-font);
   overflow-wrap: anywhere;
 }
 
 .quiz-code-actions {
   display: flex;
-  gap: var(--space-2);
 }
 
 .quiz-code-actions button {
   display: grid;
   width: var(--control-height);
-  padding: 0;
   place-items: center;
 }
 
@@ -1101,57 +913,84 @@ onUnmounted(() => {
   min-height: 1.5rem;
   margin: 0;
   color: var(--success);
+  font-size: 0.9rem;
 }
 
-.quiz-summary-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-3);
+.quiz-summary-table-wrapper {
+  position: relative;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
 }
 
-.quiz-summary-buttons .button {
-  padding: 0.6rem 1rem;
+.summary-source-column {
+  width: 38%;
+}
+
+.summary-translation-column {
+  width: 42%;
+}
+
+.summary-status-column {
+  width: 20%;
+}
+
+.transl {
+  display: inline-block;
+  min-width: 1.3em;
+  margin: 1px;
+  padding: 0.08rem 0.16rem;
+  text-align: center;
+}
+
+.transl.empty {
+  background: transparent;
+}
+
+.quiz-summary-table td {
+  vertical-align: baseline;
+}
+
+.quiz-summary-table th {
+  font: 700 1.05rem/1.4 var(--title-font);
+}
+
+.quiz-summary-table :is(th, td) {
+  padding-block: clamp(0.65rem, 1.3dvh, 1.1rem);
+}
+
+.status-cell {
+  font-weight: 600;
+}
+
+@media (max-width: 1000px) {
+  .quiz-summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 800px) {
-  .translation-quiz-sub {
-    --app-bar-offset: 56px;
+  .quiz-container {
+    min-height: calc(100dvh - var(--app-bar-height) - 70px);
+    padding-block: var(--space-5) max(6rem, env(keyboard-inset-height, 0px));
+    align-content: start;
   }
 
-  .quiz-container {
-    width: min(calc(100% - 1rem), 64rem);
-    min-height: calc(100dvh - var(--app-bar-offset) - 70px);
-    padding: var(--space-4) 0 max(6rem, env(keyboard-inset-height, 0px));
-    align-content: start;
+  .quiz-container--summary {
+    padding-bottom: var(--space-8);
   }
 
   .source {
     font-size: clamp(1.8rem, 9vw, 2.8rem);
   }
 
-  .translation-character {
-    inline-size: clamp(2.35rem, 13vw, 3.2rem);
-    block-size: clamp(2.7rem, 14vw, 3.4rem);
-  }
-
-  .state-legend {
-    gap: var(--space-2);
-  }
-
-  .quiz-summary-table th,
-  .quiz-summary-table td {
-    padding: 0.5rem;
-    font-size: 0.88rem;
+  .quiz-summary-table :is(th, td) {
+    padding: 0.55rem 0.5rem;
+    font-size: 0.9rem;
   }
 
   .quiz-summary-table .status-cell {
     padding-inline: 0.3rem;
     font-size: 0.82rem;
-  }
-
-  .quiz-code-container {
-    grid-template-columns: 1fr;
   }
 }
 
@@ -1164,18 +1003,6 @@ onUnmounted(() => {
 
   .source {
     font-size: 2rem;
-  }
-
-  .translation-character {
-    inline-size: 2.5rem;
-    block-size: 2.7rem;
-    font-size: 1.2rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .translation-character.correct {
-    transform: none;
   }
 }
 </style>

@@ -1,117 +1,110 @@
 <template>
-  <header
-    class="mx-auto mt-[var(--space-6)] mb-[var(--space-4)] w-[min(100%-2rem,var(--content-max))] border-b border-border max-[640px]:mt-[var(--space-4)] max-[640px]:w-[min(100%-1rem,var(--content-max))]"
-  >
-    <div
-      class="flex items-baseline justify-between gap-[var(--space-4)] pb-[var(--space-4)] max-[640px]:block"
-    >
-      <h1
-        class="table-header__title m-0 font-app-serif text-[clamp(1.5rem,3vw,2.25rem)] leading-[1.1] font-bold tracking-[-0.025em]"
-      >
-        {{ $t('table.title') }}
-      </h1>
-      <p class="m-0 text-[0.9rem] text-muted max-[640px]:mt-[0.35rem]">
-        {{
-          $t('table.version_credit', {
-            version: minecraftVersion,
-            author: $t('table.author'),
-          })
-        }}
-      </p>
-    </div>
-    <TableSectionNav class="pb-[var(--space-4)]" />
-    <div class="table-toolbar" role="group" :aria-label="$t('table.controls_label')">
-      <label
-        class="table-toolbar__search flex min-h-[var(--control-height)] min-w-0 items-center rounded-[var(--radius-sm)] border border-border-strong bg-surface shadow-app-sm"
-        ><span class="sr-only">{{ $t('table.search_placeholder') }}</span
-        ><i-material-symbols-search
-          class="ml-[0.7rem] shrink-0 text-muted"
-          aria-hidden="true" /><input
-          class="h-[42px] min-w-0 w-full border-0 bg-transparent px-[0.7rem]"
-          :value="searchQuery"
-          type="search"
-          autocomplete="off"
-          autocapitalize="none"
-          autocorrect="off"
-          spellcheck="false"
-          enterkeyhint="search"
-          :placeholder="$t('table.search_placeholder')"
-          @input="emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
-      /></label>
-      <LanguageSelector
-        class="table-toolbar__languages font-mono"
-        v-model="selectedLanguages"
-        :label="$t('table.displayed_languages')"
-        :placeholder="$t('language_selector.choose')"
-        :options="languageOptions"
-        summary-mode="codes"
-      />
-      <div
-        class="table-toolbar__options flex min-w-0 flex-wrap items-center gap-x-[var(--space-5)]"
-      >
-        <label
-          class="inline-flex min-h-[var(--control-height)] items-center gap-2 text-[0.9rem] text-content-secondary"
-          ><input
-            class="size-[1.1rem] shrink-0 accent-accent"
-            v-model="usePagination"
-            type="checkbox"
-          /><span>{{ $t('table.use_pagination') }}</span></label
-        >
-        <FullLanguageFilesOption v-model="useFullLanguageFiles" />
+  <header class="page-band">
+    <div class="page-frame">
+      <div class="page-heading">
+        <h1 class="table-header__title page-title">{{ $t('table.title') }}</h1>
+        <TableSectionNav />
+        <p class="page-meta">
+          {{
+            $t('table.version_credit', {
+              version: minecraftVersion,
+              author: $t('table.author'),
+            })
+          }}
+        </p>
       </div>
-      <details
-        ref="exportMenu"
-        class="table-toolbar__export export-menu relative"
-        @toggle="syncExportMenuState"
-        @keydown.escape.stop.prevent="closeExportMenu(true)"
-      >
-        <summary
-          ref="exportSummary"
-          class="interactive-control flex min-h-[var(--control-height)] list-none items-center gap-[0.35rem] rounded-[var(--radius-sm)] border border-border-strong bg-surface px-3 font-bold shadow-app-sm [&::-webkit-details-marker]:hidden"
-        >
-          <i-material-symbols-download aria-hidden="true" /> {{ $t('table.export.label') }}
-        </summary>
+      <div class="table-toolbar" role="group" :aria-label="$t('table.controls_label')">
+        <label class="table-toolbar__search control flex min-w-0 items-center"
+          ><span class="sr-only">{{ $t('table.search_placeholder') }}</span
+          ><i-material-symbols-search
+            class="ml-[0.7rem] shrink-0 text-muted"
+            aria-hidden="true" /><input
+            class="h-[calc(var(--control-height)-2px)] min-w-0 w-full border-0 bg-transparent px-[0.7rem]"
+            :value="searchQuery"
+            type="search"
+            autocomplete="off"
+            autocapitalize="none"
+            autocorrect="off"
+            spellcheck="false"
+            enterkeyhint="search"
+            :placeholder="$t('table.search_placeholder')"
+            @input="emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
+        /></label>
+        <LanguageSelector
+          class="table-toolbar__languages font-mono"
+          v-model="selectedLanguages"
+          :label="$t('table.displayed_languages')"
+          :placeholder="$t('language_selector.choose')"
+          :options="languageOptions"
+          summary-mode="codes"
+        />
         <div
-          class="absolute z-30 right-0 mt-[0.35rem] min-w-[230px] rounded-[var(--radius-md)] border border-border-strong bg-surface-raised p-3 shadow-app-md"
+          class="table-toolbar__options flex min-w-0 flex-wrap items-center gap-x-[var(--space-5)]"
         >
-          <fieldset v-if="usePagination" class="m-0 mb-2 grid border-0 p-0">
-            <legend class="sr-only">{{ $t('table.export.scope') }}</legend>
-            <label
-              v-for="scope in exportScopes"
-              :key="String(scope.all)"
-              class="inline-flex min-h-[var(--control-height)] items-center gap-2 whitespace-nowrap text-[0.9rem] text-content-secondary"
-              ><input
-                class="size-[1.1rem] accent-accent"
-                v-model="downloadAllData"
-                type="radio"
-                name="table-export-scope"
-                :value="scope.all"
-              /><span>{{ $t(scope.label) }}</span></label
-            >
-          </fieldset>
-          <div class="grid grid-cols-3 gap-[0.35rem]">
-            <button
-              v-for="type in formats"
-              :key="type"
-              class="interactive-control min-h-9 rounded-[var(--radius-sm)] border border-border bg-surface font-mono text-[0.75rem] hover:border-accent hover:bg-accent-soft"
-              type="button"
-              @click="emitDownload(type)"
-            >
-              {{ type.toUpperCase() }}
-            </button>
-          </div>
+          <label
+            class="inline-flex min-h-[var(--control-height)] items-center gap-2 text-[0.9rem] text-content-secondary"
+            ><input
+              class="size-[1.1rem] shrink-0 accent-accent"
+              v-model="usePagination"
+              type="checkbox"
+            /><span>{{ $t('table.use_pagination') }}</span></label
+          >
+          <FullLanguageFilesOption v-model="useFullLanguageFiles" />
         </div>
-      </details>
+        <details
+          ref="exportMenu"
+          class="table-toolbar__export export-menu relative"
+          @toggle="syncExportMenuState"
+          @keydown.escape.stop.prevent="closeExportMenu(true)"
+        >
+          <summary
+            ref="exportSummary"
+            class="control interactive-control flex list-none items-center gap-2 px-4 font-semibold [&::-webkit-details-marker]:hidden"
+          >
+            <i-material-symbols-download aria-hidden="true" /> {{ $t('table.export.label') }}
+          </summary>
+          <div
+            class="absolute z-30 right-0 mt-[0.35rem] min-w-[230px] rounded-[var(--radius)] border border-border-strong bg-surface-raised p-3 shadow-app"
+          >
+            <fieldset v-if="usePagination" class="m-0 mb-2 grid border-0 p-0">
+              <legend class="sr-only">{{ $t('table.export.scope') }}</legend>
+              <label
+                v-for="scope in exportScopes"
+                :key="String(scope.all)"
+                class="inline-flex min-h-[var(--control-height)] items-center gap-2 whitespace-nowrap text-[0.9rem] text-content-secondary"
+                ><input
+                  class="size-[1.1rem] accent-accent"
+                  v-model="downloadAllData"
+                  type="radio"
+                  name="table-export-scope"
+                  :value="scope.all"
+                /><span>{{ $t(scope.label) }}</span></label
+              >
+            </fieldset>
+            <div class="grid grid-cols-3 gap-[0.35rem]">
+              <button
+                v-for="type in formats"
+                :key="type"
+                class="control interactive-control min-h-9 font-mono text-[0.75rem]"
+                type="button"
+                @click="emitDownload(type)"
+              >
+                {{ type.toUpperCase() }}
+              </button>
+            </div>
+          </div>
+        </details>
+      </div>
+      <Transition name="motion-status">
+        <p
+          v-if="exportFeedback"
+          class="export-feedback m-0 pb-[var(--space-3)] text-[0.9rem] text-[var(--success)]"
+          role="status"
+        >
+          {{ exportFeedback }}
+        </p>
+      </Transition>
     </div>
-    <Transition name="motion-status">
-      <p
-        v-if="exportFeedback"
-        class="export-feedback m-0 pb-[var(--space-3)] text-[0.9rem] text-[var(--success)]"
-        role="status"
-      >
-        {{ exportFeedback }}
-      </p>
-    </Transition>
   </header>
 </template>
 
@@ -184,13 +177,11 @@ watch(downloadAllData, (value) => writeStoredValue('table:downloadAllData', valu
 <style scoped>
 .table-toolbar {
   display: grid;
-  grid-template-columns: minmax(220px, 1.4fr) minmax(220px, 1fr) auto;
-  grid-template-areas:
-    'search languages export'
-    'options options options';
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto auto;
+  grid-template-areas: 'search languages options export';
   align-items: center;
-  gap: var(--space-2) var(--space-3);
-  padding-bottom: var(--space-3);
+  gap: var(--space-3) var(--space-5);
+  padding-bottom: var(--space-5);
 }
 
 .table-toolbar__search {
@@ -210,12 +201,13 @@ watch(downloadAllData, (value) => writeStoredValue('table:downloadAllData', valu
   justify-self: end;
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 1200px) {
   .table-toolbar {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     grid-template-areas:
       'search languages'
       'options export';
+    padding-bottom: var(--space-3);
   }
 }
 

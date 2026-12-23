@@ -1,13 +1,9 @@
 <template>
-  <div class="sans" :class="currentLang.toLowerCase()">
-    <section class="quiz-container" aria-labelledby="quiz-title">
-      <h1 id="quiz-title" class="quiz-title" :class="currentLang.toLowerCase()">
-        {{ $t('quiz.title') }}
-      </h1>
-      <p class="quiz-description">
-        {{ $t('quiz.portal_description') }}
-      </p>
-      <div class="quiz-generator">
+  <section class="quiz-portal" aria-labelledby="quiz-title">
+    <div class="quiz-start">
+      <h1 id="quiz-title" class="quiz-title">{{ $t('quiz.title') }}</h1>
+      <p class="quiz-description">{{ $t('quiz.portal_description') }}</p>
+      <div class="quiz-options">
         <label class="quiz-field" for="query-lang">
           <span>{{ $t('quiz.language') }}</span>
           <SelectMenu
@@ -27,6 +23,21 @@
           <input type="checkbox" id="timer-mode" v-model="timerMode" />
           <span>{{ $t('quiz.timer_mode') }}</span>
         </label>
+      </div>
+      <div class="quiz-generator">
+        <button
+          class="quiz-btn-primary control control--primary interactive-control"
+          type="button"
+          :disabled="eligibility.status !== 'available' || isStartingQuiz"
+          @click="startRandomQuiz"
+        >
+          <i-material-symbols-shuffle aria-hidden="true" />
+          {{
+            eligibility.status === 'loading' || isStartingQuiz
+              ? $t('quiz.eligibility.loading_button')
+              : $t('quiz.random_quiz')
+          }}
+        </button>
         <Transition name="motion-status" mode="out-in">
           <p
             :key="eligibility.status"
@@ -52,48 +63,45 @@
             <template v-else>{{ $t('quiz.eligibility.failure') }}</template>
           </p>
         </Transition>
-        <button
-          class="quiz-btn-primary interactive-control"
-          type="button"
-          :disabled="eligibility.status !== 'available' || isStartingQuiz"
-          @click="startRandomQuiz"
-        >
-          {{
-            eligibility.status === 'loading' || isStartingQuiz
-              ? $t('quiz.eligibility.loading_button')
-              : $t('quiz.random_quiz')
-          }}
-        </button>
-      </div>
-      <div class="quiz-separator">
-        <span>{{ $t('quiz.or') }}</span>
       </div>
       <form class="quiz-code-entry" @submit.prevent="startQuiz">
-        <div class="quiz-input-group">
-          <label class="sr-only" for="quiz-code">{{ $t('quiz.code_label') }}</label>
-          <input
-            v-model="inputCode"
-            type="text"
-            id="quiz-code"
-            name="code"
-            autocomplete="off"
-            autocapitalize="none"
-            autocorrect="off"
-            spellcheck="false"
-            enterkeyhint="go"
-            :placeholder="$t('quiz.code_placeholder')"
-            @input="quizError = ''"
-          />
-          <button class="quiz-enter-button interactive-control" type="submit">
-            {{ $t('quiz.nav.enter') }}
-          </button>
+        <div class="quiz-field">
+          <label for="quiz-code">{{ $t('quiz.code_label') }}</label>
+          <div class="quiz-code-row">
+            <input
+              v-model="inputCode"
+              type="text"
+              id="quiz-code"
+              class="control w-full min-w-0 px-3 font-mono font-normal"
+              name="code"
+              autocomplete="off"
+              autocapitalize="none"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="go"
+              :placeholder="$t('quiz.code_placeholder')"
+              @input="quizError = ''"
+            />
+            <button class="quiz-enter-button control interactive-control" type="submit">
+              {{ $t('quiz.nav.enter') }}
+            </button>
+          </div>
         </div>
         <Transition name="motion-status">
           <p v-if="quizError" role="alert" class="quiz-error">{{ quizError }}</p>
         </Transition>
       </form>
+    </div>
+    <section class="quiz-example" aria-labelledby="quiz-example-title">
+      <h2 id="quiz-example-title" class="quiz-example__title">{{ $t('quiz.example') }}</h2>
+      <div v-if="example" class="quiz-example__question">
+        <p class="quiz-example__source en-us" lang="en-US">{{ example.source }}</p>
+        <p class="quiz-example__key">{{ EXAMPLE_KEY }}</p>
+        <CharacterSlots :boxes="example.boxes" :language="languageByCode[queryLang]" />
+      </div>
+      <StateLegend class="quiz-example__legend" :aria-label="$t('quiz.active.state_legend')" />
     </section>
-  </div>
+  </section>
 </template>
 
 <script setup lang="ts">
@@ -104,8 +112,8 @@ import { useRouter } from 'vue-router'
 
 import quizIdData from '@/assets/data/quiz-id-map.json'
 import legacyQuizIdMap from '@/assets/data/id.json'
-import { useLocale } from '@/composables/useLocale'
-import { languageRegistry, type LanguageCode } from '@/data/languages'
+import { languageByCode, languageRegistry, type LanguageCode } from '@/data/languages'
+import { matchCharacters } from '@/domain/matching'
 import {
   QUIZ_QUESTION_COUNT,
   buildEligibleQuestionPool,
@@ -114,11 +122,13 @@ import {
 import { decodeQuizCode, encodeQuizCode } from '@/domain/quiz-code'
 import { shuffle } from '@/domain/shuffle'
 import { loadLanguages, type LanguageFile } from '@/services/translation-data'
+import { getSegmentedText } from '@/utils/text'
+import CharacterSlots from './Quiz/CharacterSlots.vue'
+import StateLegend from './Quiz/StateLegend.vue'
 import SelectMenu from './SelectMenu.vue'
 
 const router = useRouter()
 const { t } = useI18n()
-const { locale: currentLang } = useLocale()
 
 const queryLang = ref<LanguageCode>('zh_cn')
 const inputCode = ref('')
@@ -137,6 +147,23 @@ const eligibility = ref<EligibilityState>({ status: 'loading' })
 let eligibilityRevision = 0
 
 const quizLanguages = computed(() => languageRegistry.filter((language) => language.quiz.enabled))
+
+const EXAMPLE_KEY = 'item.minecraft.enchanted_golden_apple'
+
+/** A sample attempt with a hint, two swapped characters and a wrong one, judged by the quiz rules. */
+const example = computed(() => {
+  const source = loadedQuizData.value.en_us?.[EXAMPLE_KEY]
+  const file = loadedQuizData.value[queryLang.value]
+  const translation = file?.[EXAMPLE_KEY]
+  if (!source || !translation) return undefined
+  const characters = getSegmentedText(translation)
+  const wrong = getSegmentedText(file['block.minecraft.crafting_table'] ?? '').find(
+    (character) => !characters.includes(character),
+  )
+  const [first = '', second = '', third = '', fourth = '', , ...rest] = characters
+  const attempt = [first, second, fourth, third, wrong ?? '?', ...rest].join('')
+  return { source, boxes: matchCharacters(translation, attempt, new Set([1])) }
+})
 
 async function loadEligibility(language: LanguageCode) {
   const revision = ++eligibilityRevision
@@ -225,101 +252,121 @@ const startQuiz = () => {
 </script>
 
 <style scoped>
-.quiz-container {
+/* Two halves fill the screen: starting a quiz, and what answering one looks like. */
+.quiz-portal {
   display: grid;
-  gap: var(--space-4);
-  width: min(100% - 2rem, 42rem);
-  min-height: calc(100dvh - 64px - var(--space-6));
-  margin: 0 auto;
-  padding: clamp(2.5rem, 8vh, 6rem) 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  min-height: calc(100dvh - var(--app-bar-height));
+  padding-left: max(var(--gutter), (100% - var(--content-max)) / 2);
+}
+
+.quiz-start,
+.quiz-example {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
+  padding-block: var(--space-12);
+}
+
+.quiz-start {
+  gap: var(--space-8);
+  padding-right: clamp(var(--space-8), 5vw, 6rem);
 }
 
 .quiz-title {
   margin: 0;
-  color: var(--text);
-  font: 700 clamp(2rem, 6vw, 3.4rem)/1.08 var(--serif-font);
-  text-align: center;
+  font: 700 clamp(2.25rem, 3.6vw, 4rem)/1.15 var(--title-font);
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 
 .quiz-description {
-  max-width: 42rem;
-  margin: 0 auto var(--space-3);
+  max-width: 36em;
+  margin: calc(-1 * var(--space-4)) 0 0;
   color: var(--text-secondary);
-  text-align: center;
+  font-size: 1.1rem;
 }
 
-.quiz-btn-primary,
-.quiz-enter-button {
-  min-height: var(--control-height);
-  padding: 0.65rem 1rem;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
-  background: var(--accent);
-  color: var(--on-accent);
-  font-weight: 700;
+.quiz-options,
+.quiz-generator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-6);
 }
 
-.quiz-generator,
+.quiz-options .quiz-field {
+  flex: 0 1 22rem;
+}
+
+.quiz-generator {
+  align-items: center;
+}
+
 .quiz-code-entry {
   display: grid;
   gap: var(--space-3);
-  width: 100%;
+  max-width: 34rem;
+  padding-top: var(--space-8);
+  border-top: 1px solid var(--border);
 }
 
 .quiz-field {
   display: grid;
-  gap: var(--space-2);
+  gap: var(--space-1);
+  min-width: 0;
   color: var(--text-secondary);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.quiz-field > :last-child {
+  font-size: 1rem;
+  font-weight: 400;
+}
+
+.quiz-code-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+}
+
+.quiz-btn-primary,
+.quiz-enter-button {
+  padding-inline: var(--space-5);
   font-weight: 700;
 }
 
-.quiz-btn-primary:hover:not(:disabled),
-.quiz-enter-button:hover {
-  background: var(--accent-strong);
-}
-
-.quiz-field select,
-.quiz-input-group input {
-  width: 100%;
-  min-width: 0;
-  min-height: var(--control-height);
-  padding: 0.55rem 0.75rem;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text);
-}
-
-.timer-control input {
-  width: 1.15rem;
-  height: 1.15rem;
-  accent-color: var(--accent);
+.quiz-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: 14rem;
+  min-height: 3.25rem;
 }
 
 .timer-control {
   display: inline-flex;
   align-items: center;
-  justify-self: start;
   gap: var(--space-2);
+  min-height: var(--control-height);
   color: var(--text-secondary);
-  font-weight: 700;
+}
+
+.timer-control input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--accent);
 }
 
 .quiz-eligibility,
 .quiz-error {
-  min-height: 1.5rem;
   margin: 0;
-  font-size: 0.92rem;
 }
 
 .quiz-eligibility {
   color: var(--text-secondary);
-}
-
-.quiz-eligibility--available {
-  color: var(--success);
 }
 
 .quiz-eligibility--unavailable,
@@ -328,45 +375,82 @@ const startQuiz = () => {
   color: var(--error);
 }
 
-.quiz-input-group {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--space-3);
+.quiz-example {
+  justify-items: center;
+  gap: var(--space-8);
+  padding-inline: var(--gutter);
+  background: var(--surface-subtle);
+  text-align: center;
 }
 
-.quiz-separator {
+.quiz-example__title {
+  margin: 0;
+  color: var(--text-secondary);
+  font: 600 1.25rem/1.4 var(--title-font);
+}
+
+.quiz-example__question {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-3);
+  width: 100%;
+  max-width: 44rem;
+}
+
+.quiz-example__source {
+  margin: 0;
+  font-size: clamp(1.9rem, 3.2vw, 3.5rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.quiz-example__key {
+  margin: 0 0 var(--space-5);
   color: var(--muted);
+  font: 1rem var(--monospace-font);
+  overflow-wrap: anywhere;
 }
 
-.quiz-separator::before,
-.quiz-separator::after {
-  height: 1px;
-  background: var(--border);
-  content: '';
+.quiz-example__legend {
+  justify-content: center;
+}
+
+@media (max-width: 1000px) {
+  .quiz-portal {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-left: 0;
+  }
+
+  .quiz-start {
+    gap: var(--space-6);
+    padding: var(--space-8) var(--gutter);
+  }
+
+  .quiz-example {
+    padding-block: var(--space-8);
+  }
 }
 
 @media (max-width: 800px) {
-  .quiz-container {
-    width: min(100% - 1rem, 42rem);
-    min-height: calc(100dvh - 126px);
-    padding: var(--space-4) var(--space-2) calc(70px + var(--safe-bottom) + var(--space-4));
-    align-content: start;
-  }
-
   .quiz-title {
-    font-size: clamp(1.9rem, 8vw, 2.4rem);
+    font-size: 2rem;
   }
-}
 
-@media (max-height: 500px) and (orientation: landscape) {
-  .quiz-container {
-    min-height: auto;
-    padding-block: var(--space-5);
-    align-content: start;
+  .quiz-start {
+    padding-block: var(--space-6);
+  }
+
+  .quiz-options .quiz-field,
+  .quiz-btn-primary {
+    flex: 1 1 100%;
+  }
+
+  .quiz-code-entry {
+    max-width: none;
+    padding-top: var(--space-6);
   }
 }
 </style>

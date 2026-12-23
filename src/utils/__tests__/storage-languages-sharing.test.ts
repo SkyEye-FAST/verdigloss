@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { featuredLanguages, languageList, languageRegistry, toHtmlLang } from '@/data/languages'
 import { loadLanguages } from '@/services/translation-data'
 import { copyText, shareContent } from '../sharing'
-import { foldText, languageDisplayName } from '../text'
+import { foldText, languageDisplayName, textWidth } from '../text'
 import {
   readBooleanPreference,
   readLanguageList,
@@ -115,6 +115,13 @@ describe('safe persistence and language registry', () => {
     }
     expect(languageDisplayName('ar-SA', 'zh-CN')).toContain('阿拉伯语')
     expect(foldText('Français ČEŠTINA')).toBe('francais cestina')
+  })
+
+  it('measures text in columns across scripts', () => {
+    expect(textWidth('The End')).toBe(7)
+    expect(textWidth('附魔金苹果')).toBe(10)
+    expect(textWidth('終界。')).toBe(6)
+    expect(textWidth('e\u0301')).toBe(1)
   })
 
   it('returns explicit clipboard and share failures instead of rejecting', async () => {

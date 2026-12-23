@@ -1,6 +1,6 @@
 <template>
   <span
-    class="size-4 shrink-0 rounded-[2px] border border-border-strong"
+    class="size-4 shrink-0 border border-border-strong"
     :style="{ backgroundColor: color }"
     :aria-label="$t('table.colors.color_value', { color })"
     role="img"

@@ -2,7 +2,7 @@
   <div class="relative min-w-0">
     <select
       :id="id"
-      class="interactive-control min-h-[var(--control-height)] w-full appearance-none rounded-[var(--radius-sm)] border border-border-strong bg-surface py-2 pr-10 pl-3 text-content shadow-app-sm"
+      class="control interactive-control w-full appearance-none py-2 pr-10 pl-3"
       :value="modelValue"
       :lang="current?.htmlLang"
       :class="current?.typographyClass"

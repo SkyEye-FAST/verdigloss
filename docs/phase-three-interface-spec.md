@@ -7,26 +7,44 @@ translation, compare a dense set of language strings, or practise a selected
 language. The application shell owns navigation and utilities; each route owns
 its task controls.
 
-| Viewport            | Navigation                                                                                 | Feature controls                                                                                            |
-| ------------------- | ------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
-| Desktop (1024px+)   | Compact top application bar: Query, Table, Quiz, Colours; theme, type and GitHub utilities | Inline, immediately before the active task                                                                  |
-| Tablet (768–1023px) | Top bar with short labels                                                                  | Controls wrap into a two-column rail; tables remain scrollable                                              |
-| Phone (<768px)      | Small top bar and fixed safe-area bottom navigation                                        | Query controls are a dismissible disclosure; table controls stack; tables get their own horizontal scroller |
-| Short landscape     | Top bar stays compact; bottom navigation is not fixed                                      | Controls remain in normal document flow and no panel has a fixed width                                      |
+| Viewport            | Navigation                                                                        | Feature controls                                                                                            |
+| ------------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Desktop (1025px+)   | Compact top application bar: Query, Table, Quiz; theme, type and GitHub utilities | In a toned band under the application bar                                                                   |
+| Tablet (801–1024px) | Top bar with short labels                                                         | Controls wrap within the band; tables remain scrollable                                                     |
+| Phone (≤800px)      | Small top bar and fixed safe-area bottom navigation                               | Query controls are a dismissible disclosure; table controls stack; tables get their own horizontal scroller |
+| Short landscape     | Top bar stays compact; bottom navigation is not fixed                             | Controls remain in normal document flow and no panel has a fixed width                                      |
 
 ## Visual system
 
 The visual reference is an editorial lexicon: pale neutral paper, graphite
 type, hairline rules, a moss-green active state, and a small rust semantic
-accent. Minecraft is represented only by the careful grid and material
-restraint. The system uses semantic custom properties for all light/dark values
+accent. The system uses semantic custom properties for all light/dark values
 and declares `color-scheme` on the root.
 
-- UI: system sans stack; translations use a language-aware serif/sans class;
+- Every page has the same skeleton: the application bar, a toned band with the
+  page's title and tools (`.page-band`), then its content on the plain page. All
+  three share one frame (`.page-frame`, up to 105rem), so their edges line up.
+- Above 1680px the root font size grows with the window, up to 1.25 times at
+  2560px, so large screens get larger content instead of empty margins.
+- A page with nothing to show centres an icon and a sentence (`.page-state`).
+- Space, alignment and tone separate content. There are no cards, no accent bars
+  beside boxes and no `·` separators. Only controls and popovers have an outline,
+  and only popovers have a shadow.
+- Tables (`.data-table`) use zebra stripes instead of grid lines. The query
+  result is the exception: it is centred as a whole, and its bordered table takes
+  the border, header and stripe colour from the string's category. Text wider than
+  a name (40 columns in English, 50 in a shown translation) aligns to the start.
+- Icons mark navigation, fields, section headings and actions; a text label
+  accompanies them, except for a few familiar actions that have an accessible name.
+
+- Titles: always serif, matched to the interface language (`--title-font`). They
+  are part of the design, so the serif/sans switch changes translations only.
+- UI: sans stack matched to the interface language; translations use a language-aware serif/sans class;
   code and keys use the monospace stack.
-- Spacing is a four-pixel scale (4–40px), controls are at least 44px high,
-  radius is 6px or 10px, and motion is 160/240ms.
-- Breakpoints: 768px (phone), 1024px (desktop shell), 1280px (wide tables).
+- Spacing is a four-pixel scale (4–48px), controls are 44px high (slightly less for
+  the export formats and phone pagination), radius is 2px, and motion is 90–240ms.
+- Breakpoints: 800px (phone shell), 1100px (narrower gutters) and 1200px (table
+  tools on two rows).
 - Safe-area insets pad the mobile bar and all page edges.
 
 ## Interaction and accessibility
@@ -47,10 +65,15 @@ and declares `color-scheme` on the root.
 
 ## Route behaviour
 
-- Query: desktop side-by-side controls and result; phone disclosure controls
-  leave the selected result in context. Translation rows can stack on phone.
-- Table and colours: dense desktop grid; intentional horizontal scrolling on
-  smaller widths with a visible cue and sticky key column.
-- Quiz portal/active quiz/summary: centred fluid task surface, responsive
-  answer boxes, real button controls, textual progress and a scrollable
-  summary table when required.
+- Query: the controls form one collapsible row in the band. Below it, the match
+  list sits beside the result and keeps its own scroll; on phones it stacks above
+  the result.
+- Table and colours: dense striped table with a sticky key column, whose edge
+  shows once other columns slide beneath it. At 800px and below, each key becomes
+  a striped block of language and translation pairs.
+- Quiz portal: two halves fill the screen. One starts a random or shared quiz; the
+  other shows a sample answer in the selected language with the character-state
+  legend. They stack at 1000px and below.
+- Active quiz: centred question, answer slots with a state underline (dashed for
+  hinted characters) and textual progress. Summary: results beside the striped
+  answer table.

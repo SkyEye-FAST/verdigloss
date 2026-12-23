@@ -89,6 +89,8 @@ test('translation table supports direct routes, filtering, pagination, and expor
     'No translation keys match the current filters.',
   )
   await expectNoPageOverflow(page)
+  // Controls that are half scrolled under the sticky application bar count as too small.
+  await page.evaluate(() => window.scrollTo(0, 0))
   await expectNoA11yViolations(page)
 })
 

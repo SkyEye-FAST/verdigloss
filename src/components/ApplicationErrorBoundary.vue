@@ -2,23 +2,19 @@
   <slot v-if="!error" :key="revision" />
   <main
     v-else
-    class="grid min-h-[calc(100dvh-64px)] content-center gap-4 mx-auto w-[min(100%-2rem,42rem)] text-content"
+    class="grid min-h-[calc(100dvh-var(--app-bar-height))] content-center justify-items-center gap-4 mx-auto w-[min(100%-2rem,42rem)] text-center text-content"
     aria-labelledby="application-error-title"
   >
-    <h1 id="application-error-title" ref="errorHeading" tabindex="-1">
+    <h1 id="application-error-title" class="page-title" ref="errorHeading" tabindex="-1">
       {{ $t('error_boundary.title') }}
     </h1>
     <p role="alert">{{ $t('error_boundary.description') }}</p>
-    <div class="flex flex-wrap gap-3">
-      <button
-        class="min-h-[var(--control-height)] rounded-[var(--radius-sm)] border border-border-strong bg-surface px-[0.9rem] py-[0.65rem] text-content"
-        type="button"
-        @click="retry"
-      >
+    <div class="flex flex-wrap justify-center gap-3">
+      <button class="control control--primary px-4" type="button" @click="retry">
         {{ $t('error_boundary.retry') }}
       </button>
       <router-link
-        class="inline-flex min-h-[var(--control-height)] items-center rounded-[var(--radius-sm)] border border-border-strong bg-surface px-[0.9rem] py-[0.65rem] text-content no-underline"
+        class="control inline-flex items-center px-4 no-underline"
         to="/"
         @click="retry"
         >{{ $t('error_boundary.return_to_query') }}</router-link

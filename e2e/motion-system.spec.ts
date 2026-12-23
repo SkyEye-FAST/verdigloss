@@ -48,7 +48,8 @@ test('dismisses dropdown menus when focus moves away', async ({ page }) => {
   })
   await languageTrigger.click()
   await expect(page.locator('.language-selector__popover')).toBeVisible()
-  await page.locator('#query-result-title').click()
+  // The popover can cover the result, so click the empty corner of the application bar.
+  await page.mouse.click(2, 2)
   await expect(page.locator('.language-selector__popover')).toHaveCount(0)
 })
 

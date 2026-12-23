@@ -43,3 +43,21 @@ test('switches query and table data together, persists the choice, and exports f
   await expect(option).not.toBeChecked()
   await expect(page.locator('.result-section')).toHaveCount(0)
 })
+
+test('centres names and aligns longer text to the start', async ({ page }) => {
+  await resetBrowserState(page)
+  await page.goto('/')
+  const translation = page.locator('.result-section .string').first()
+  await expect(translation).toHaveCSS('text-align', 'center')
+  await page.getByRole('checkbox', { name: 'Use full language files' }).check()
+  await page.locator('#queryMode').selectOption('key')
+  await page.locator('#queryContent').fill('advancements.adventure.spyglass_at_dragon.description')
+  await expect(page.locator('#query-result-title')).toHaveText(
+    'Look at the Ender Dragon through a Spyglass',
+  )
+  await expect(page.getByTestId('query-matches').getByRole('radio')).toBeChecked()
+  await expect(translation).toHaveCSS('text-align', 'start')
+  await expect(page.locator('#query-result-title')).toHaveCSS('text-align', 'start')
+  await expectNoPageOverflow(page)
+  await expectNoA11yViolations(page)
+})

@@ -23,7 +23,11 @@
     transform var(--motion-instant) var(--ease-standard);
 }
 .interactive-control:active:not(:disabled) {
-  transform: translateY(1px) scale(0.985);
+  transform: translateY(1px);
+}
+/* Enabling a filled button switches its colours at once; a blend of both states is hard to read. */
+.control--primary.interactive-control {
+  transition: transform var(--motion-instant) var(--ease-standard);
 }
 
 .motion-fade-enter-active {
@@ -95,7 +99,7 @@
 }
 .motion-popover-enter-from,
 .motion-popover-leave-to {
-  transform: translateY(calc(-1 * var(--motion-distance-sm))) scale(0.985);
+  transform: translateY(calc(-1 * var(--motion-distance-sm)));
 }
 
 .motion-icon-enter-active,
@@ -113,7 +117,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .app-bar,
   .mobile-nav,
-  .settings,
+  .page-band,
   .result-section,
   .table-wrapper,
   .quiz-input,

@@ -42,7 +42,7 @@
   },
   "not_found": {
     "description": "此頁面不存在。",
-    "heading": "404 · 找不到頁面",
+    "heading": "404 找不到頁面",
     "return_home": "返回 Verdigloss",
     "title": "找不到頁面"
   },
@@ -144,6 +144,7 @@
       "share_failure": "無法分享測驗結果。",
       "unsupported_code": "請輸入完整且受支援的題組編號。"
     },
+    "example": "作答範例",
     "feedback": {
       "code_copied": "已複製題組編號。"
     },
@@ -155,7 +156,6 @@
       "quiz": "測驗入口",
       "table": "表格頁面"
     },
-    "or": "或",
     "portal_description": "選擇目標語言，然後產生隨機題組或輸入他人分享的題組編號。",
     "random_quiz": "產生隨機題組",
     "restart": "再來一組",
@@ -235,6 +235,6 @@
     },
     "title": "Minecraft 標準譯名表",
     "use_pagination": "使用分頁",
-    "version_credit": "Java版 {version} · {author}"
+    "version_credit": "Java版 {version}，{author}"
   }
 }

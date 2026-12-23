@@ -1,17 +1,37 @@
 <template>
-  <nav
-    class="table-section-nav flex flex-wrap gap-[var(--space-2)]"
-    :aria-label="$t('table.sections.label')"
-  >
-    <router-link
-      class="interactive-control relative min-h-9 rounded-full border border-border-strong px-3 py-[0.45rem] font-bold text-content-secondary no-underline after:absolute after:right-3 after:bottom-1 after:left-3 after:h-0.5 after:rounded-full after:bg-accent after:content-[''] after:opacity-0 after:scale-x-[0.6] after:transition-[opacity,transform] after:duration-[var(--motion-fast)] after:ease-[var(--ease-standard)] [&.router-link-exact-active]:border-accent [&.router-link-exact-active]:bg-accent-soft [&.router-link-exact-active]:text-accent-strong [&.router-link-exact-active]:after:opacity-100 [&.router-link-exact-active]:after:scale-x-100"
-      to="/table"
-      >{{ $t('table.sections.standard') }}</router-link
-    >
-    <router-link
-      class="interactive-control relative min-h-9 rounded-full border border-border-strong px-3 py-[0.45rem] font-bold text-content-secondary no-underline after:absolute after:right-3 after:bottom-1 after:left-3 after:h-0.5 after:rounded-full after:bg-accent after:content-[''] after:opacity-0 after:scale-x-[0.6] after:transition-[opacity,transform] after:duration-[var(--motion-fast)] after:ease-[var(--ease-standard)] [&.router-link-exact-active]:border-accent [&.router-link-exact-active]:bg-accent-soft [&.router-link-exact-active]:text-accent-strong [&.router-link-exact-active]:after:opacity-100 [&.router-link-exact-active]:after:scale-x-100"
-      to="/table/color"
-      >{{ $t('table.sections.colors') }}</router-link
-    >
+  <nav class="table-section-nav" :aria-label="$t('table.sections.label')">
+    <router-link class="section-link interactive-control" to="/table">{{
+      $t('table.sections.standard')
+    }}</router-link>
+    <router-link class="section-link interactive-control" to="/table/color">{{
+      $t('table.sections.colors')
+    }}</router-link>
   </nav>
 </template>
+
+<style scoped>
+.table-section-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-5);
+}
+
+.section-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  border-bottom: 2px solid transparent;
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.section-link:hover {
+  color: var(--accent-strong);
+}
+
+.section-link.router-link-exact-active {
+  border-bottom-color: var(--accent);
+  color: var(--accent-strong);
+}
+</style>

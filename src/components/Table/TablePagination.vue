@@ -14,7 +14,7 @@
     </p>
     <div class="pagination-buttons flex items-center gap-[0.35rem] max-[560px]:gap-[0.1rem]">
       <button
-        class="interactive-control inline-flex min-h-[var(--control-height)] items-center gap-[0.35rem] rounded-[var(--radius-sm)] border border-border bg-surface px-[0.7rem] text-content max-[560px]:min-h-[2.4rem] max-[560px]:min-w-[2.4rem] max-[560px]:px-[0.45rem] max-[560px]:[&>span]:hidden"
+        class="control control--quiet interactive-control inline-flex items-center gap-[0.35rem] px-[0.7rem] max-[560px]:min-h-[2.4rem] max-[560px]:min-w-[2.4rem] max-[560px]:px-[0.45rem] max-[560px]:[&>span]:hidden"
         type="button"
         :disabled="currentPage <= 1 || !totalItems"
         :aria-label="$t('table.pagination.previous')"
@@ -31,7 +31,7 @@
           >
           <button
             v-else
-            class="interactive-control min-h-[var(--control-height)] min-w-[var(--control-height)] rounded-[var(--radius-sm)] border border-border bg-surface px-[0.4rem] text-content aria-[current=page]:border-accent aria-[current=page]:bg-accent aria-[current=page]:text-on-accent max-[560px]:min-h-[2.25rem] max-[560px]:min-w-[2.25rem]"
+            class="control control--quiet interactive-control min-w-[var(--control-height)] px-[0.4rem] tabular-nums aria-[current=page]:bg-accent aria-[current=page]:font-bold aria-[current=page]:text-on-accent max-[560px]:min-h-[2.25rem] max-[560px]:min-w-[2.25rem]"
             type="button"
             :aria-current="currentPage === page ? 'page' : undefined"
             :aria-label="$t('table.pagination.page', { page })"
@@ -45,7 +45,7 @@
         ><span class="sr-only">{{ $t('table.pagination.jump') }}</span
         ><input
           v-model="jumpPage"
-          class="min-h-[var(--control-height)] w-[3.25rem] rounded-[var(--radius-sm)] border border-border bg-surface px-[0.45rem] py-[0.25rem] text-center text-content"
+          class="control mx-1 w-[3.5rem] px-[0.45rem] py-[0.25rem] text-center"
           type="number"
           min="1"
           :max="totalPages || 1"
@@ -54,7 +54,7 @@
           @change="jump"
       /></label>
       <button
-        class="interactive-control inline-flex min-h-[var(--control-height)] items-center gap-[0.35rem] rounded-[var(--radius-sm)] border border-border bg-surface px-[0.7rem] text-content max-[560px]:min-h-[2.4rem] max-[560px]:min-w-[2.4rem] max-[560px]:px-[0.45rem] max-[560px]:[&>span]:hidden"
+        class="control control--quiet interactive-control inline-flex items-center gap-[0.35rem] px-[0.7rem] max-[560px]:min-h-[2.4rem] max-[560px]:min-w-[2.4rem] max-[560px]:px-[0.45rem] max-[560px]:[&>span]:hidden"
         type="button"
         :disabled="currentPage >= totalPages || !totalItems"
         :aria-label="$t('table.pagination.next')"

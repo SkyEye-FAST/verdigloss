@@ -4,7 +4,7 @@
     <button
       ref="trigger"
       :id="id"
-      class="language-selector__trigger interactive-control flex min-h-[var(--control-height)] w-full items-center justify-between gap-2 overflow-hidden rounded-[var(--radius-sm)] border border-border-strong bg-surface px-3 py-2 text-left text-content shadow-app-sm"
+      class="language-selector__trigger control interactive-control flex w-full items-center justify-between gap-2 overflow-hidden px-3 py-2 text-left"
       type="button"
       :aria-expanded="isOpen"
       :aria-controls="isOpen ? popupId : undefined"
@@ -12,12 +12,15 @@
       @click="toggleDropdown"
       @keydown.escape.stop.prevent="closeAndRestoreFocus"
     >
-      <span :id="summaryId" class="language-selector__summary flex min-w-0 flex-1 flex-wrap gap-1">
+      <span
+        :id="summaryId"
+        class="language-selector__summary flex min-w-0 flex-1 flex-wrap gap-x-3 gap-y-1"
+      >
         <template v-if="selectedOptions.length">
           <span
             v-for="option in summaryOptions"
             :key="option.value"
-            class="rounded bg-accent-soft px-1.5 py-0.5 text-[0.8rem] leading-none text-accent-strong"
+            class="text-[0.85rem] leading-tight text-accent-strong"
             :lang="summaryMode === 'labels' ? option.htmlLang : undefined"
             :class="summaryMode === 'labels' ? [option.value.replace(/_/, '-'), 'sans'] : undefined"
           >
@@ -25,7 +28,7 @@
           </span>
           <span
             v-if="selectedOptions.length > summaryOptions.length"
-            class="rounded bg-surface-subtle px-1.5 py-0.5 text-[0.8rem] leading-none text-content-secondary"
+            class="text-[0.85rem] leading-tight text-content-secondary"
           >
             {{ `+${selectedOptions.length - summaryOptions.length}` }}
           </span>
@@ -44,14 +47,14 @@
         :id="popupId"
         ref="popup"
         :class="placement === 'above' ? 'bottom-[calc(100%+0.35rem)]' : 'top-[calc(100%+0.35rem)]'"
-        class="language-selector__popover absolute z-[100] right-0 left-0 m-0 min-w-0 overflow-hidden rounded-[var(--radius-md)] border border-border-strong bg-surface-raised p-0 shadow-app-md max-[800px]:fixed max-[800px]:z-[110] max-[800px]:inset-[auto_var(--space-4)_calc(70px+var(--safe-bottom))] max-[800px]:w-auto max-[800px]:max-w-none"
+        class="language-selector__popover absolute z-[100] right-0 left-0 m-0 min-w-0 overflow-hidden rounded-[var(--radius)] border border-border bg-surface-raised p-0 shadow-app max-[800px]:fixed max-[800px]:z-[110] max-[800px]:inset-[auto_var(--space-4)_calc(70px+var(--safe-bottom))] max-[800px]:w-auto max-[800px]:max-w-none"
         @keydown.esc.stop.prevent="closeAndRestoreFocus"
       >
         <legend class="sr-only">{{ resolvedLabel }}</legend>
         <div class="flex flex-wrap gap-2 border-b border-border p-2">
           <input
             v-model="filter"
-            class="min-h-9 min-w-0 flex-[1_1_8rem] rounded-[var(--radius-sm)] border border-border-strong bg-surface px-3 font-app-sans text-content"
+            class="control min-h-9 min-w-0 flex-[1_1_8rem] px-3 font-app-sans"
             type="search"
             autocomplete="off"
             autocapitalize="none"
@@ -61,14 +64,14 @@
             :placeholder="$t('language_selector.search')"
           />
           <button
-            class="interactive-control min-h-9 rounded-[var(--radius-sm)] bg-accent px-3 font-bold text-on-accent shadow-app-sm hover:bg-accent-strong"
+            class="control control--primary interactive-control min-h-9 px-3 font-app-sans"
             type="button"
             @click="selectAll"
           >
             {{ $t('language_selector.select_all') }}
           </button>
           <button
-            class="interactive-control min-h-9 rounded-[var(--radius-sm)] border border-border-strong bg-surface px-3 font-bold text-content-secondary hover:bg-surface-subtle"
+            class="control interactive-control min-h-9 px-3 font-app-sans"
             type="button"
             @click="clearAll"
           >
@@ -82,7 +85,7 @@
             v-for="option in filteredOptions"
             :key="option.value"
             :for="`${popupId}-${option.value}`"
-            class="grid min-h-11 cursor-pointer grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-[0.65rem] border-b border-border px-3 py-[0.45rem] hover:bg-surface-subtle"
+            class="grid min-h-11 cursor-pointer grid-cols-[1.25rem_minmax(0,1fr)_auto] items-center gap-[0.65rem] px-3 py-[0.45rem] hover:bg-accent-soft"
           >
             <input
               :id="`${popupId}-${option.value}`"
