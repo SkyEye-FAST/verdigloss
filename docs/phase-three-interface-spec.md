@@ -76,9 +76,10 @@ and declares `color-scheme` on the root.
   the result. The scope menu takes several choices at once; each match shows the text
   in which it was found.
 - Bedrock Edition: the query page for the other edition, reached by the links at the
-  top of the band, like the colours from the table. A third column holds the Java
-  Edition translations in a quieter colour, for comparison. The query page itself never
-  shows Bedrock Edition translations. The two share what is searched for.
+  top of the band, like the colours from the table. An option adds a third column with
+  the Java Edition translations in a quieter colour, and their version below the result.
+  The query page itself never shows Bedrock Edition translations. The two share what is
+  searched for.
 - Table and colours: dense striped table with a sticky key column, whose edge
   shows once other columns slide beneath it. At 800px and below, each key becomes
   a striped block of language and translation pairs.

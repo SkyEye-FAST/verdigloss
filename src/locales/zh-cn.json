@@ -26,15 +26,17 @@
     }
   },
   "bedrock": {
-    "caption": "{source} 的基岩版翻译，与Java版标准翻译对照",
+    "caption": "{source} 的基岩版翻译",
+    "caption_with_java": "{source} 的基岩版翻译，与Java版标准翻译对照",
+    "edition": "基岩版 ",
     "java_keys": "用于对照的Java版键名：",
     "java_translation": "Java版标准翻译",
     "missing_java": "找不到英文原文与此相同的Java版字符串。",
     "more": "等 {count} 个",
-    "note": "基岩版翻译不是标准翻译。Java版翻译取自英文原文相同的字符串。",
+    "note": "基岩版翻译不是标准翻译。",
+    "show_java": "显示Java版翻译",
     "title": "Minecraft 基岩版翻译",
-    "translation": "基岩版翻译",
-    "versions": "基岩版 {bedrock}，对照Java版 {java}"
+    "translation": "基岩版翻译"
   },
   "error_boundary": {
     "description": "Verdigloss 无法加载此视图。请重试，或返回翻译查询页面。",

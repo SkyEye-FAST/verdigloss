@@ -44,8 +44,10 @@ test('compares Bedrock Edition translations with the Java Edition ones', async (
   await expect(result.locator('tr.zh-cn td')).toHaveText(['末地', '末地'])
   await expect(result.locator('.reference-note')).toContainText('biome.minecraft.the_end')
   await expect(result.locator('.reference-note')).toContainText('not standard translations')
+  await expect(result.locator('.reference-note')).not.toContainText(/\d/)
+  await expect(result.locator('.reference-note')).toHaveCSS('text-align', 'center')
   await expect(result.locator('.minecraft-title')).toHaveText(
-    /Bedrock Edition \S+, compared with Java Edition \S+/,
+    /Minecraft Bedrock Edition Translations\s*Bedrock Edition [\d.]+\s*Java Edition [\d.]+$/,
   )
   await expectNoPageOverflow(page)
   await expectNoA11yViolations(page)
@@ -61,6 +63,30 @@ test('compares Bedrock Edition translations with the Java Edition ones', async (
 
   await page.reload()
   await expect(page.locator('.subtitle')).toHaveText('item.elytra.name')
+})
+
+test('shows Java Edition translations only while the option is on', async ({ page }) => {
+  await page.goto('/bedrock')
+  const option = page.getByRole('checkbox', { name: 'Show Java Edition translations' })
+  const result = page.locator('.result-section')
+  await expect(option).toBeChecked()
+  await expect(result.locator('thead th')).toHaveCount(3)
+  await option.uncheck()
+  await expect(result.locator('thead th')).toHaveText(['Language name', 'Bedrock Edition'])
+  await expect(result).not.toContainText('Java')
+  await expect(result.locator('.reference-note')).toHaveText(
+    'Bedrock Edition translations are not standard translations.',
+  )
+  await expectNoA11yViolations(page)
+
+  await page.reload()
+  await expect(option).not.toBeChecked()
+  await expect(result.locator('thead th')).toHaveCount(2)
+  await option.check()
+  await expect(result.locator('tr.zh-cn td')).toHaveText(['末地', '末地'])
+  await page.goto('/')
+  await expect(page.locator('.result-section')).toBeVisible()
+  await expect(option).toHaveCount(0)
 })
 
 test('keeps the search but not the languages when switching editions', async ({ page }) => {

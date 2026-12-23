@@ -24,7 +24,7 @@ You can use Verdigloss at the following links:
 
 - [x] Search English source text, translation keys, and any language available in the game, separately or together
 - [x] Match case, match whole words, or use regular expressions on the query and table pages
-- [x] Search Bedrock Edition translations on a page of their own, compared with the Java Edition standard translations
+- [x] Search Bedrock Edition translations on a page of their own, optionally compared with the Java Edition standard translations
 - [x] Switch query and table pages between filtered and full language files with a shared, saved preference
 - [x] Compare selected language columns, filter results, paginate, and export CSV, TSV, JSON, XML, or XLSX
 - [x] Shareable, versioned quiz codes with legacy-code compatibility

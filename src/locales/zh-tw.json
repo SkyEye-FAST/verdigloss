@@ -26,15 +26,17 @@
     }
   },
   "bedrock": {
-    "caption": "{source} 的基岩版翻譯，與Java版標準翻譯對照",
+    "caption": "{source} 的基岩版翻譯",
+    "caption_with_java": "{source} 的基岩版翻譯，與Java版標準翻譯對照",
+    "edition": "基岩版 ",
     "java_keys": "用於對照的Java版鍵名：",
     "java_translation": "Java版標準翻譯",
     "missing_java": "找不到英文原文與此相同的Java版字串。",
     "more": "等 {count} 個",
-    "note": "基岩版翻譯不是標準翻譯。Java版翻譯取自英文原文相同的字串。",
+    "note": "基岩版翻譯不是標準翻譯。",
+    "show_java": "顯示Java版翻譯",
     "title": "Minecraft 基岩版翻譯",
-    "translation": "基岩版翻譯",
-    "versions": "基岩版 {bedrock}，對照Java版 {java}"
+    "translation": "基岩版翻譯"
   },
   "error_boundary": {
     "description": "Verdigloss 無法載入此檢視。請重試，或返回翻譯查詢頁面。",

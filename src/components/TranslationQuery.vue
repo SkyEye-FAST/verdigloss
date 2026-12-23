@@ -94,7 +94,20 @@
                 @change="search"
               />
             </div>
-            <FullLanguageFilesOption v-model="useFullLanguageFiles" />
+            <div class="flex flex-wrap items-center gap-x-[var(--space-5)]">
+              <FullLanguageFilesOption v-model="useFullLanguageFiles" />
+              <label
+                v-if="isBedrock"
+                class="inline-flex min-h-[var(--control-height)] items-center gap-2 text-[0.9rem] text-content-secondary"
+              >
+                <input
+                  v-model="showJava"
+                  class="size-[1.1rem] shrink-0 accent-accent"
+                  type="checkbox"
+                />
+                <span>{{ $t('bedrock.show_java') }}</span>
+              </label>
+            </div>
           </div>
         </Transition>
         <button
@@ -187,7 +200,7 @@
           <p class="subtitle">{{ selectedTranslation.key }}</p>
           <table :class="'table-' + (selectedTranslation?.category || 'block')">
             <caption class="sr-only">
-              <i18n-t :keypath="isBedrock ? 'bedrock.caption' : 'query.results.caption'">
+              <i18n-t :keypath="captionKey">
                 <template #source>
                   <span class="en-us" lang="en-US">{{ selectedTranslation.source }}</span>
                 </template>
@@ -201,7 +214,7 @@
                 <th scope="col">
                   {{ isBedrock ? $t('bedrock.translation') : $t('query.table.translation') }}
                 </th>
-                <th v-if="isBedrock" scope="col">{{ $t('bedrock.java_translation') }}</th>
+                <th v-if="showJava" scope="col">{{ $t('bedrock.java_translation') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -214,7 +227,7 @@
               >
                 <th scope="row" class="lang-name">{{ lang.gameName }}</th>
                 <td class="string">{{ lang.text || '—' }}</td>
-                <td v-if="isBedrock" class="string string--reference">
+                <td v-if="showJava" class="string string--reference">
                   <template v-if="!lang.javaVariants.length">{{ '—' }}</template>
                   <div v-for="variant in lang.javaVariants" :key="variant.text">
                     {{ variant.text }}
@@ -227,15 +240,20 @@
             </tbody>
           </table>
           <div v-if="isBedrock" class="reference-note">
-            <p v-if="javaKeys.length">
-              {{ $t('bedrock.java_keys') }} <code>{{ summarizeKeys(javaKeys) }}</code>
-            </p>
-            <p v-else>{{ $t('bedrock.missing_java') }}</p>
+            <template v-if="showJava">
+              <p v-if="javaKeys.length">
+                {{ $t('bedrock.java_keys') }} <code>{{ summarizeKeys(javaKeys) }}</code>
+              </p>
+              <p v-else>{{ $t('bedrock.missing_java') }}</p>
+            </template>
             <p>{{ $t('bedrock.note') }}</p>
           </div>
           <p v-if="isBedrock" class="minecraft-title">
             {{ $t('bedrock.title') }}<br />
-            {{ $t('bedrock.versions', { bedrock: bedrockVersion, java: minecraftVersion }) }}
+            {{ $t('bedrock.edition') }}{{ bedrockVersion }}
+            <template v-if="showJava">
+              <br />{{ $t('query.java_edition') }}{{ minecraftVersion }}
+            </template>
           </p>
           <p v-else class="minecraft-title">
             {{ $t('query.title') }}<br />
@@ -287,6 +305,8 @@ import FullLanguageFilesOption from './FullLanguageFilesOption.vue'
 const { edition = 'java' } = defineProps<{ edition?: Edition }>()
 // Each edition has its own route, and the shell mounts a new page for every route.
 const isBedrock = edition === 'bedrock'
+const showJavaPreference = 'verdigloss:bedrock:showJava:v1'
+const showJava = ref(isBedrock && readBooleanPreference(showJavaPreference, true))
 
 const { t } = useI18n()
 const minecraftVersion = mcVersion.trim()
@@ -518,9 +538,14 @@ const selectedTranslation = computed(() => {
   return { key, source: langFiles.value.en_us?.[key] ?? '', category: getCategoryFromKey(key) }
 })
 
-/** On the Bedrock Edition page, the Java Edition keys with the same English text. */
+const captionKey = computed(() => {
+  if (!isBedrock) return 'query.results.caption'
+  return showJava.value ? 'bedrock.caption_with_java' : 'bedrock.caption'
+})
+
+/** The Java Edition keys to compare with, which have the same English text. */
 const javaKeys = computed(() =>
-  isBedrock && selectedTranslation.value
+  showJava.value && selectedTranslation.value
     ? keysWithSource(javaFiles.value.en_us ?? {}, selectedTranslation.value.source)
     : [],
 )
@@ -575,7 +600,7 @@ const search = async () => {
   const shown: LanguageCode[] = ['en_us', ...selectedLanguages.value]
   await Promise.all([
     ensureLanguages(scopes.value.includes('translation') ? [...shown, queryLang.value] : shown),
-    isBedrock ? ensureJavaLanguages(shown) : undefined,
+    showJava.value ? ensureJavaLanguages(shown) : undefined,
   ])
   if (revision !== searchRevision) return
   error.value = ''
@@ -656,6 +681,10 @@ watch(
 )
 
 watch([scopes, searchOptions], () => onQueryInput())
+watch(showJava, (value) => {
+  writeStoredValue(showJavaPreference, value)
+  void search()
+})
 // Saved only when chosen, so that a language that Bedrock Edition lacks stays saved.
 watch(queryLang, (lang) => writeStringPreference('queryLang', lang))
 
@@ -973,6 +1002,7 @@ onMounted(async () => {
   margin-top: var(--space-4);
   color: var(--text-secondary);
   font-size: 0.875rem;
+  text-align: center;
 }
 
 .reference-note p {

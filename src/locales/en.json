@@ -26,15 +26,17 @@
     }
   },
   "bedrock": {
-    "caption": "Bedrock Edition translations for {source}, compared with Java Edition",
+    "caption": "Bedrock Edition translations for {source}",
+    "caption_with_java": "Bedrock Edition translations for {source}, compared with Java Edition",
+    "edition": "Bedrock Edition ",
     "java_keys": "Java Edition keys used for comparison:",
     "java_translation": "Java Edition (standard)",
     "missing_java": "No Java Edition string with the same English text was found.",
     "more": "({count} in total)",
-    "note": "Bedrock Edition translations are not standard translations. The Java Edition ones come from strings with the same English text.",
+    "note": "Bedrock Edition translations are not standard translations.",
+    "show_java": "Show Java Edition translations",
     "title": "Minecraft Bedrock Edition Translations",
-    "translation": "Bedrock Edition",
-    "versions": "Bedrock Edition {bedrock}, compared with Java Edition {java}"
+    "translation": "Bedrock Edition"
   },
   "error_boundary": {
     "description": "Verdigloss could not load this view. Try again, or return to the translation query.",
