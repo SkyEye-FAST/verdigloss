@@ -44,7 +44,6 @@
 .motion-rise-enter-active,
 .motion-replace-enter-active,
 .motion-status-enter-active,
-.route-enter-active,
 .motion-summary-enter-active {
   transition:
     opacity var(--motion-base) var(--ease-enter),
@@ -53,7 +52,6 @@
 .motion-rise-leave-active,
 .motion-replace-leave-active,
 .motion-status-leave-active,
-.route-leave-active,
 .motion-summary-leave-active {
   transition:
     opacity var(--motion-fast) var(--ease-exit),
@@ -71,35 +69,51 @@
   opacity: 0;
   transform: translateY(calc(-1 * var(--motion-distance-xs)));
 }
-.route-enter-from {
-  transform: translateY(var(--motion-distance-sm));
-}
-.route-leave-to {
-  transform: translateY(calc(-1 * var(--motion-distance-xs)));
-}
 .motion-status-enter-from {
+  opacity: 0;
   transform: translateY(var(--motion-distance-xs));
 }
-.route-enter-active {
-  transition-duration: 180ms;
+.motion-status-leave-to {
+  opacity: 0;
 }
-.route-leave-active {
-  transition-duration: 100ms;
+/* A message that fills the page makes room at once for what replaces it. */
+.page-state.motion-status-leave-active {
+  display: none;
 }
 .motion-summary-enter-from {
   transform: translateY(6px);
 }
 
 .motion-popover-enter-active {
-  transition: transform 170ms var(--ease-enter);
+  transition:
+    opacity 170ms var(--ease-enter),
+    transform 170ms var(--ease-enter);
 }
 .motion-popover-leave-active {
   pointer-events: none;
-  transition: transform 110ms var(--ease-exit);
+  transition:
+    opacity 110ms var(--ease-exit),
+    transform 110ms var(--ease-exit);
 }
 .motion-popover-enter-from,
 .motion-popover-leave-to {
+  opacity: 0;
   transform: translateY(calc(-1 * var(--motion-distance-sm)));
+}
+/* The browser opens and closes this menu, so it only gets the entrance. */
+.export-menu[open] .export-menu__popover {
+  animation: motion-popover-in 170ms var(--ease-enter);
+}
+@keyframes motion-popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--motion-distance-sm)));
+  }
+}
+@keyframes motion-fade-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .motion-icon-enter-active,
@@ -121,8 +135,7 @@
   .result-section,
   .table-wrapper,
   .quiz-input,
-  .quiz-summary-table-wrapper,
-  .language-selector__popover {
+  .quiz-summary-table-wrapper {
     transition:
       background-color var(--motion-base) var(--ease-standard),
       border-color var(--motion-base) var(--ease-standard),
@@ -131,14 +144,57 @@
   }
 }
 
+/*
+ * A change of page or layout, see `withViewTransition`. The bars, the toned band and the result are
+ * the same things before and after, so they move to their new place. Everything else cross-fades.
+ */
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*) {
+  animation-duration: var(--motion-slow);
+  animation-timing-function: var(--ease-standard);
+}
+/* Faster than the movement, so that old and new text overlap only briefly. */
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--motion-fast);
+}
+/* Named only while something moves: a name makes a stacking context, which would trap popovers. */
+:root:active-view-transition .app-bar {
+  view-transition-name: app-bar;
+}
+:root:active-view-transition .mobile-nav {
+  view-transition-name: mobile-nav;
+}
+:root:active-view-transition .page-band {
+  view-transition-name: page-band;
+}
+:root:active-view-transition .result-section {
+  view-transition-name: result;
+}
+/* These change size: their edges move, and the text inside keeps its own. */
+::view-transition-old(page-band),
+::view-transition-new(page-band),
+::view-transition-old(result),
+::view-transition-new(result) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: top;
+  overflow: clip visible;
+}
+::view-transition-group(page-band) {
+  overflow: clip;
+  background: var(--surface-subtle);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .motion-rise-enter-from,
   .motion-rise-leave-to,
   .motion-replace-enter-from,
   .motion-replace-leave-to,
   .motion-status-enter-from,
-  .route-enter-from,
-  .route-leave-to,
   .motion-summary-enter-from,
   .motion-summary-leave-to,
   .motion-popover-enter-from,
@@ -147,5 +203,8 @@
   .motion-icon-leave-to,
   .interactive-control:active:not(:disabled) {
     transform: none;
+  }
+  .export-menu[open] .export-menu__popover {
+    animation-name: motion-fade-in;
   }
 }

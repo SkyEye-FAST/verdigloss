@@ -56,11 +56,17 @@ export async function setQueryScopes(page: Page, ...scopes: ('source' | 'key' | 
 export async function expectNoA11yViolations(page: Page, include = 'html') {
   // Earlier steps can leave controls partly under the sticky header, which makes them look small.
   if (include === 'html') await page.evaluate(() => window.scrollTo(0, 0))
+  // Text has less contrast while it fades in, also when it only arrives during the scan.
+  await page.waitForFunction(() => !document.documentElement.matches(':active-view-transition'))
+  const withoutMotion = await page.addStyleTag({
+    content: '*, ::before, ::after { animation: none !important; transition: none !important }',
+  })
   const results = await new AxeBuilder({ page })
     .include(include)
     .options({ rules: { 'target-size': { enabled: true } } })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'])
     .analyze()
+  await withoutMotion.evaluate((element) => (element as Element).remove())
   const violations = results.violations
   expect(
     violations,

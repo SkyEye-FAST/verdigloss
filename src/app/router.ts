@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
 
+import { withViewTransition } from '@/utils/view-transition'
+
 declare module 'vue-router' {
   interface RouteMeta {
     titleKey?: string
@@ -58,3 +60,18 @@ export const router = createRouter({
   routes,
   scrollBehavior: () => ({ top: 0 }),
 })
+
+let showNewPage = () => {}
+router.beforeResolve((to, from) => {
+  // Nothing is on screen before the first page.
+  if (!from.name || to.name === from.name) return
+  return new Promise<void>((proceed) => {
+    withViewTransition(() => {
+      proceed()
+      return new Promise<void>((shown) => {
+        showNewPage = shown
+      })
+    })
+  })
+})
+router.afterEach(() => showNewPage())

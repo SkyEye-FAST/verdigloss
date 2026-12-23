@@ -59,15 +59,34 @@ and declares `color-scheme` on the root.
   and clearing act on the languages shown, so on the matches of a search, and changes
   to several languages can be undone. Shift selects a range, and the arrow keys move
   between the search field and the options.
-- Query matches are a capped combobox list with arrow navigation, Enter
-  selection, Escape dismissal and an announced count. Empty/error states are
-  text, not colour alone.
-- Controls have visible `:focus-visible` rings. Icon-only actions have labels;
-  reduced-motion removes transitions.
+- Query matches are a group of radio buttons with an announced count. Enter in the
+  query field moves to them, and the arrow keys choose. Empty/error states are text,
+  not colour alone, and every search without results is announced.
+- Controls have visible `:focus-visible` rings. Icon-only actions have labels.
 - Tables retain table semantics, captions, header scopes, sticky header/key
   where viable, and are wrapped rather than causing page-level overflow.
 - Live messages are used only for query counts, exports, copy/share and
   validation feedback.
+
+## Motion
+
+Motion shows that an action worked, or where something went. Nothing else moves, and
+nobody waits for it: the tokens in `motion.css` run from 90ms to 240ms, and leaving is
+faster than arriving.
+
+- A change of page, folding the query controls and switching the Java Edition column are
+  view transitions (`withViewTransition`). The application bar, the band and the result
+  are the same things before and after, so they move to their new place. Everything else
+  cross-fades, faster than the movement, so that old and new text barely overlap.
+- These parts have a `view-transition-name` only during a transition. A permanent name
+  would make a stacking context, which traps the menus of the band.
+- Every menu opens in the same way: it fades in while it drops by 4px.
+- A new result keeps the frame of its table still and fades in the text. The last result
+  stays until the search has another one, and typing that finds the same result again
+  leaves it alone.
+- When the query language field comes or goes, the other fields slide to their place.
+- With reduced motion nothing moves and there are no view transitions; short fades stay.
+  Browsers without view transitions show the change at once.
 
 ## Route behaviour
 

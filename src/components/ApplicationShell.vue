@@ -66,9 +66,7 @@
     </header>
     <main id="main-content" ref="mainContent" class="app-main" tabindex="-1">
       <router-view v-slot="{ Component, route: activeRoute }">
-        <Transition :name="hasRenderedRoute ? 'route' : ''" mode="out-in">
-          <component :is="Component" :key="activeRoute.name" @vue:mounted="handleRouteMounted" />
-        </Transition>
+        <component :is="Component" :key="activeRoute.name" @vue:mounted="handleRouteMounted" />
       </router-view>
     </main>
     <nav class="mobile-nav" :aria-label="$t('app.primary_navigation')">
@@ -111,11 +109,10 @@ const { t } = useI18n()
 const route = useRoute()
 const isQueryRoute = computed(() => route.path === '/' || route.path === '/bedrock')
 const mainContent = ref<HTMLElement | null>(null)
-const hasRenderedRoute = ref(false)
+let hasRenderedRoute = false
 const handleRouteMounted = () => {
-  const shouldMoveFocus = hasRenderedRoute.value
-  hasRenderedRoute.value = true
-  if (shouldMoveFocus) mainContent.value?.focus({ preventScroll: true })
+  if (hasRenderedRoute) mainContent.value?.focus({ preventScroll: true })
+  hasRenderedRoute = true
 }
 const { mode, isDarkMode, setMode } = useDarkMode()
 const themeLabel = computed(() =>

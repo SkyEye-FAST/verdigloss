@@ -13,103 +13,102 @@
         />
       </div>
       <div class="query-tools page-frame" :class="{ 'is-collapsed': !isSidebarOpen }">
-        <Transition
-          @before-enter="beforeSettingsEnter"
-          @enter="enterSettings"
-          @after-enter="afterSettingsEnter"
-          @before-leave="beforeSettingsLeave"
-          @leave="leaveSettings"
-          @after-leave="afterSettingsLeave"
+        <TransitionGroup
+          v-if="isSidebarOpen"
+          id="query-settings"
+          tag="div"
+          name="settings"
+          class="settings"
+          role="search"
+          aria-labelledby="query-settings-title"
         >
+          <h2 id="query-settings-title" key="title" class="sr-only">
+            {{ $t('query.controls.title') }}
+          </h2>
+          <div key="scope" class="input-group input-group--scope">
+            <label id="query-scope-label" for="queryScope">
+              <i-material-symbols-settings-outline class="label-icon" aria-hidden="true" />
+              {{ $t('query.scope') }}
+            </label>
+            <ScopeSelector id="queryScope" v-model="scopes" labelledby="query-scope-label" />
+          </div>
           <div
-            v-if="isSidebarOpen"
-            id="query-settings"
-            class="settings"
-            role="search"
-            aria-labelledby="query-settings-title"
+            v-if="scopes.includes('translation')"
+            key="language"
+            class="input-group input-group--language"
           >
-            <h2 id="query-settings-title" class="sr-only">{{ $t('query.controls.title') }}</h2>
-            <div class="input-group input-group--scope">
-              <label id="query-scope-label" for="queryScope">
-                <i-material-symbols-settings-outline class="label-icon" aria-hidden="true" />
-                {{ $t('query.scope') }}
-              </label>
-              <ScopeSelector id="queryScope" v-model="scopes" labelledby="query-scope-label" />
-            </div>
-            <div v-show="scopes.includes('translation')" class="input-group input-group--language">
-              <label for="queryLang">
-                <i-material-symbols-language class="label-icon" aria-hidden="true" />
-                {{ $t('query.query_lang') }}
-              </label>
-              <SelectMenu
-                id="queryLang"
-                class="font-mono"
-                v-model="queryLang"
-                :options="
-                  filteredLanguages.map((lang) => ({
+            <label for="queryLang">
+              <i-material-symbols-language class="label-icon" aria-hidden="true" />
+              {{ $t('query.query_lang') }}
+            </label>
+            <SelectMenu
+              id="queryLang"
+              class="font-mono"
+              v-model="queryLang"
+              :options="
+                filteredLanguages.map((lang) => ({
+                  value: lang.code,
+                  label: lang.gameName,
+                  htmlLang: lang.htmlLang,
+                  dir: lang.dir,
+                  typographyClass: lang.typographyClass,
+                }))
+              "
+              @change="onQueryInput"
+            />
+          </div>
+          <div key="content" class="input-group input-group--content">
+            <label for="queryContent">
+              <i-material-symbols-search class="label-icon" aria-hidden="true" />
+              {{ $t('query.query_content') }}
+            </label>
+            <SearchField
+              id="queryContent"
+              v-model="queryContent"
+              v-model:options="searchOptions"
+              :invalid="hasInvalidPattern"
+              :aria-describedby="hasInvalidPattern ? 'query-error' : 'query-result-count'"
+              @input="onQueryInput"
+              @keydown.enter="focusSelectedMatch"
+            />
+          </div>
+          <div key="display" class="input-group input-group--display">
+            <label for="selectedLanguages">
+              <i-material-symbols-language class="label-icon" aria-hidden="true" />
+              {{ $t('query.select_languages') }}
+            </label>
+            <LanguageSelector
+              id="selectedLanguages"
+              class="font-mono"
+              v-model="selectedLanguages"
+              summary-mode="codes"
+              :options="
+                languages
+                  .filter((lang) => lang.code !== 'en_us')
+                  .map((lang) => ({
                     value: lang.code,
                     label: lang.gameName,
                     htmlLang: lang.htmlLang,
-                    dir: lang.dir,
-                    typographyClass: lang.typographyClass,
                   }))
-                "
-                @change="onQueryInput"
-              />
-            </div>
-            <div class="input-group input-group--content">
-              <label for="queryContent">
-                <i-material-symbols-search class="label-icon" aria-hidden="true" />
-                {{ $t('query.query_content') }}
-              </label>
-              <SearchField
-                id="queryContent"
-                v-model="queryContent"
-                v-model:options="searchOptions"
-                :invalid="hasInvalidPattern"
-                :aria-describedby="hasInvalidPattern ? 'query-error' : 'query-result-count'"
-                @input="onQueryInput"
-                @keydown.enter="focusSelectedMatch"
-              />
-            </div>
-            <div class="input-group input-group--display">
-              <label for="selectedLanguages">
-                <i-material-symbols-language class="label-icon" aria-hidden="true" />
-                {{ $t('query.select_languages') }}
-              </label>
-              <LanguageSelector
-                id="selectedLanguages"
-                class="font-mono"
-                v-model="selectedLanguages"
-                summary-mode="codes"
-                :options="
-                  languages
-                    .filter((lang) => lang.code !== 'en_us')
-                    .map((lang) => ({
-                      value: lang.code,
-                      label: lang.gameName,
-                      htmlLang: lang.htmlLang,
-                    }))
-                "
-                @change="search"
-              />
-            </div>
-            <div class="flex flex-wrap items-center gap-x-[var(--space-5)]">
-              <FullLanguageFilesOption v-model="useFullLanguageFiles" />
-              <label
-                v-if="isBedrock"
-                class="inline-flex min-h-[var(--control-height)] items-center gap-2 text-[0.9rem] text-content-secondary"
-              >
-                <input
-                  v-model="showJava"
-                  class="size-[1.1rem] shrink-0 accent-accent"
-                  type="checkbox"
-                />
-                <span>{{ $t('bedrock.show_java') }}</span>
-              </label>
-            </div>
+              "
+              @change="search"
+            />
           </div>
-        </Transition>
+          <div key="options" class="flex flex-wrap items-center gap-x-[var(--space-5)]">
+            <FullLanguageFilesOption v-model="useFullLanguageFiles" />
+            <label
+              v-if="isBedrock"
+              class="inline-flex min-h-[var(--control-height)] items-center gap-2 text-[0.9rem] text-content-secondary"
+            >
+              <input
+                v-model="showJava"
+                class="size-[1.1rem] shrink-0 accent-accent"
+                type="checkbox"
+              />
+              <span>{{ $t('bedrock.show_java') }}</span>
+            </label>
+          </div>
+        </TransitionGroup>
         <button
           class="toggle-button control control--quiet interactive-control"
           type="button"
@@ -180,15 +179,20 @@
         <Transition name="motion-status">
           <div v-if="error" id="query-error" class="error page-state" role="alert">
             <i-material-symbols-search-off aria-hidden="true" />
-            {{ error }}
+            <!-- Added again after every search, so that each failure is announced. -->
+            <span :key="failedSearches">{{ error }}</span>
           </div>
+          <p
+            v-else-if="!queryContent.trim() && !selectedTranslation"
+            class="query-empty page-state"
+          >
+            <i-material-symbols-manage-search aria-hidden="true" />
+            {{ $t('query.results.enter_query') }}
+          </p>
         </Transition>
-        <p v-if="!queryContent.trim() && !selectedTranslation" class="query-empty page-state">
-          <i-material-symbols-manage-search aria-hidden="true" />
-          {{ $t('query.results.enter_query') }}
-        </p>
         <section
           v-if="selectedTranslation"
+          :key="selectedTranslation.key"
           ref="resultSection"
           class="result-section"
           :class="{ 'result-section--long': isLongResult }"
@@ -214,7 +218,7 @@
                 <th scope="col">
                   {{ isBedrock ? $t('bedrock.translation') : $t('query.table.translation') }}
                 </th>
-                <th v-if="showJava" scope="col">{{ $t('bedrock.java_translation') }}</th>
+                <th v-if="isJavaShown" scope="col">{{ $t('bedrock.java_translation') }}</th>
               </tr>
             </thead>
             <tbody>
@@ -227,7 +231,7 @@
               >
                 <th scope="row" class="lang-name">{{ lang.gameName }}</th>
                 <td class="string">{{ lang.text || '—' }}</td>
-                <td v-if="showJava" class="string string--reference">
+                <td v-if="isJavaShown" class="string string--reference">
                   <template v-if="!lang.javaVariants.length">{{ '—' }}</template>
                   <div v-for="variant in lang.javaVariants" :key="variant.text">
                     {{ variant.text }}
@@ -240,7 +244,7 @@
             </tbody>
           </table>
           <div v-if="isBedrock" class="reference-note">
-            <template v-if="showJava">
+            <template v-if="isJavaShown">
               <p v-if="javaKeys.length">
                 {{ $t('bedrock.java_keys') }} <code>{{ summarizeKeys(javaKeys) }}</code>
               </p>
@@ -251,7 +255,7 @@
           <p v-if="isBedrock" class="minecraft-title">
             {{ $t('bedrock.title') }}<br />
             {{ $t('bedrock.edition') }}{{ bedrockVersion }}
-            <template v-if="showJava">
+            <template v-if="isJavaShown">
               <br />{{ $t('query.java_edition') }}{{ minecraftVersion }}
             </template>
           </p>
@@ -294,6 +298,7 @@ import {
   writeStringPreference,
 } from '@/utils/storage'
 import { textWidth } from '@/utils/text'
+import { withViewTransition } from '@/utils/view-transition'
 
 import LanguageSelector from './Query/LanguageSelector.vue'
 import ScopeSelector from './Query/ScopeSelector.vue'
@@ -307,6 +312,8 @@ const { edition = 'java' } = defineProps<{ edition?: Edition }>()
 const isBedrock = edition === 'bedrock'
 const showJavaPreference = 'verdigloss:bedrock:showJava:v1'
 const showJava = ref(isBedrock && readBooleanPreference(showJavaPreference, true))
+/** Follows `showJava` once the Java Edition strings have loaded. */
+const isJavaShown = ref(false)
 
 const { t } = useI18n()
 const minecraftVersion = mcVersion.trim()
@@ -317,81 +324,7 @@ const languages = languageRegistry.filter(
 )
 
 const isSidebarOpen = ref(true)
-let settingsTimer: number | undefined
 
-const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-const clearSettingsTimer = () => {
-  if (settingsTimer !== undefined) window.clearTimeout(settingsTimer)
-  settingsTimer = undefined
-}
-
-const beforeSettingsEnter = (element: Element) => {
-  const panel = element as HTMLElement
-  clearSettingsTimer()
-  panel.style.height = '0'
-  panel.style.transform = 'translateY(-4px)'
-  panel.style.overflow = 'hidden'
-}
-
-const enterSettings = (element: Element, done: () => void) => {
-  const panel = element as HTMLElement
-  if (prefersReducedMotion()) {
-    panel.style.height = 'auto'
-    panel.style.transform = 'none'
-    done()
-    return
-  }
-  const height = panel.scrollHeight
-  panel.style.transition =
-    'height var(--motion-slow) var(--ease-enter), transform var(--motion-base) var(--ease-enter)'
-  window.requestAnimationFrame(() => {
-    panel.style.height = `${height}px`
-    panel.style.transform = 'translateY(0)'
-  })
-  settingsTimer = window.setTimeout(done, 240)
-}
-
-const afterSettingsEnter = (element: Element) => {
-  const panel = element as HTMLElement
-  clearSettingsTimer()
-  panel.style.height = 'auto'
-  panel.style.overflow = ''
-  panel.style.transition = ''
-  panel.style.transform = ''
-}
-
-const beforeSettingsLeave = (element: Element) => {
-  const panel = element as HTMLElement
-  clearSettingsTimer()
-  panel.style.height = `${panel.scrollHeight}px`
-  panel.style.transform = 'translateY(0)'
-  panel.style.overflow = 'hidden'
-}
-
-const leaveSettings = (element: Element, done: () => void) => {
-  const panel = element as HTMLElement
-  if (prefersReducedMotion()) {
-    done()
-    return
-  }
-  panel.style.transition =
-    'height var(--motion-base) var(--ease-exit), transform var(--motion-fast) var(--ease-exit)'
-  window.requestAnimationFrame(() => {
-    panel.style.height = '0'
-    panel.style.transform = 'translateY(-2px)'
-  })
-  settingsTimer = window.setTimeout(done, 200)
-}
-
-const afterSettingsLeave = (element: Element) => {
-  const panel = element as HTMLElement
-  clearSettingsTimer()
-  panel.style.height = ''
-  panel.style.transform = ''
-  panel.style.overflow = ''
-  panel.style.transition = ''
-}
 const scopesPreference = 'verdigloss:query:scopes:v1'
 const scopes = ref<SearchScope[]>(
   readStoredValue({
@@ -437,6 +370,7 @@ const searchOptions = ref<SearchOptions>({
   regex: readBooleanPreference(regexPreferenceKey, false),
 })
 const error = ref('')
+const failedSearches = ref(0)
 const selectedKey = ref('')
 const { isDarkMode } = useDarkMode()
 
@@ -540,12 +474,12 @@ const selectedTranslation = computed(() => {
 
 const captionKey = computed(() => {
   if (!isBedrock) return 'query.results.caption'
-  return showJava.value ? 'bedrock.caption_with_java' : 'bedrock.caption'
+  return isJavaShown.value ? 'bedrock.caption_with_java' : 'bedrock.caption'
 })
 
 /** The Java Edition keys to compare with, which have the same English text. */
 const javaKeys = computed(() =>
-  showJava.value && selectedTranslation.value
+  isJavaShown.value && selectedTranslation.value
     ? keysWithSource(javaFiles.value.en_us ?? {}, selectedTranslation.value.source)
     : [],
 )
@@ -581,7 +515,9 @@ const isLongResult = computed(() => {
 const filteredLanguages = computed(() => languages.filter((language) => language.code !== 'en_us'))
 
 const toggleSidebar = () => {
-  isSidebarOpen.value = !isSidebarOpen.value
+  withViewTransition(() => {
+    isSidebarOpen.value = !isSidebarOpen.value
+  })
 }
 
 const getCategoryFromKey = (key: string): string => {
@@ -595,14 +531,17 @@ const getCategoryFromKey = (key: string): string => {
   return 'block'
 }
 
+const loadJavaStrings = () => ensureJavaLanguages(['en_us', ...selectedLanguages.value])
+
 const search = async () => {
   const revision = ++searchRevision
   const shown: LanguageCode[] = ['en_us', ...selectedLanguages.value]
   await Promise.all([
     ensureLanguages(scopes.value.includes('translation') ? [...shown, queryLang.value] : shown),
-    showJava.value ? ensureJavaLanguages(shown) : undefined,
+    showJava.value ? loadJavaStrings() : undefined,
   ])
   if (revision !== searchRevision) return
+  isJavaShown.value = showJava.value
   error.value = ''
 
   const match = matches.value.find(({ key }) => key === localeKey.value) ?? matches.value[0]
@@ -614,6 +553,7 @@ const search = async () => {
     return
   }
   selectedKey.value = ''
+  failedSearches.value++
   if (!queryContent.value.trim()) error.value = t('query.error.missing_query_content')
   else if (!scopes.value.length) error.value = t('query.error.missing_scope')
   else if (!matcher.value.ok)
@@ -657,15 +597,14 @@ function debounce<T extends (...args: unknown[]) => unknown>(
 }
 
 const onQueryInput = debounce(() => {
-  selectedKey.value = ''
-  error.value = ''
   localeKey.value = ''
-
-  if (!queryContent.value.trim()) {
+  // The last result stays until the search has the next one.
+  if (queryContent.value.trim()) {
+    void search()
     return
   }
-
-  void search()
+  selectedKey.value = ''
+  error.value = ''
 }, 300)
 
 watch(
@@ -681,9 +620,10 @@ watch(
 )
 
 watch([scopes, searchOptions], () => onQueryInput())
-watch(showJava, (value) => {
+watch(showJava, async (value) => {
   writeStoredValue(showJavaPreference, value)
-  void search()
+  if (value) await loadJavaStrings()
+  withViewTransition(search)
 })
 // Saved only when chosen, so that a language that Bedrock Edition lacks stays saved.
 watch(queryLang, (lang) => writeStringPreference('queryLang', lang))
@@ -760,6 +700,25 @@ onMounted(async () => {
 
 .input-group--language {
   flex: 0 1 16rem;
+}
+
+/* The other fields slide to the place that they have with or without the language field. */
+.settings-enter-active {
+  transition: opacity var(--motion-base) var(--ease-enter);
+}
+
+.settings-enter-from {
+  opacity: 0;
+}
+
+.settings-leave-active {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .settings-move {
+    transition: transform var(--motion-base) var(--ease-standard);
+  }
 }
 
 .input-group--content {
@@ -873,6 +832,7 @@ onMounted(async () => {
   min-height: var(--control-height);
   padding: 0.5rem 0.75rem;
   cursor: pointer;
+  transition: background-color var(--motion-instant) var(--ease-standard);
 }
 
 .match-option:hover {
@@ -925,6 +885,13 @@ onMounted(async () => {
 
 .result-section {
   scroll-margin-top: calc(var(--app-bar-height) + var(--space-3));
+}
+
+/* The frame of the table stays still between results; only the text that is new fades in. */
+.title,
+.subtitle,
+.string {
+  animation: motion-fade-in var(--motion-fast) var(--ease-enter);
 }
 
 .title {

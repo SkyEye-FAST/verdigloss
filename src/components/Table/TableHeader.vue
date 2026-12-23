@@ -60,7 +60,7 @@
             <i-material-symbols-download aria-hidden="true" /> {{ $t('table.export.label') }}
           </summary>
           <div
-            class="absolute z-30 right-0 mt-[0.35rem] min-w-[230px] rounded-[var(--radius)] border border-border-strong bg-surface-raised p-3 shadow-app"
+            class="export-menu__popover absolute z-30 right-0 mt-[0.35rem] min-w-[230px] rounded-[var(--radius)] border border-border-strong bg-surface-raised p-3 shadow-app"
           >
             <fieldset v-if="usePagination" class="m-0 mb-2 grid border-0 p-0">
               <legend class="sr-only">{{ $t('table.export.scope') }}</legend>
