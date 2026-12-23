@@ -2,6 +2,8 @@
   <div class="translation-table" :aria-busy="loading">
     <Header
       v-model:search-query="searchQuery"
+      v-model:search-options="searchOptions"
+      :search-error="searchError"
       v-model:selected-languages="selectedLanguages"
       v-model:use-pagination="usePagination"
       v-model:use-full-language-files="useFullLanguageFiles"
@@ -127,11 +129,12 @@
       <Transition name="motion-status">
         <p
           v-if="filteredKeys.length === 0"
+          :id="searchError ? 'table-search-error' : undefined"
           class="empty-results page-state page-frame"
           role="status"
         >
           <i-material-symbols-search-off aria-hidden="true" />
-          {{ $t('table.empty') }}
+          {{ searchError || $t('table.empty') }}
         </p>
       </Transition>
       <Pagination
@@ -156,6 +159,7 @@ import mcVersion from '@/assets/mc_lang/version.txt?raw'
 import { useDownload } from '@/composables/useDownload'
 import { useTranslationData } from '@/composables/useTranslationData'
 import { type LanguageCode, languageList, languageRegistry } from '@/data/languages'
+import { createTextMatcher, defaultSearchOptions, type SearchOptions } from '@/domain/text-matcher'
 import {
   clampPage,
   filterTranslationKeys,
@@ -176,6 +180,11 @@ const { files: translations, useFullLanguageFiles, ensureLanguages } = useTransl
 const orderedKeys = computed(() => Object.keys(translations.value.en_us ?? {}))
 
 const searchQuery = ref('')
+const searchOptions = ref<SearchOptions>({ ...defaultSearchOptions })
+const matcher = computed(() => createTextMatcher(searchQuery.value, searchOptions.value))
+const searchError = computed(() =>
+  matcher.value.ok ? '' : t('search_options.invalid_regex', { reason: matcher.value.error }),
+)
 
 const selectedLanguages = ref<LanguageCode[]>(
   readLanguageList(
@@ -205,14 +214,16 @@ const displayLanguageMetadata = computed(() =>
   tableLanguages.filter((language) => selectedLanguages.value.includes(language.code)),
 )
 
-const filteredKeys = computed(() =>
-  filterTranslationKeys(
+const filteredKeys = computed(() => {
+  if (!searchQuery.value.trim()) return orderedKeys.value
+  if (!matcher.value.ok) return []
+  return filterTranslationKeys(
     orderedKeys.value,
     translations.value,
     displayLanguages.value,
-    searchQuery.value,
-  ),
-)
+    matcher.value.value,
+  )
+})
 const filteredTableData = computed(() => filteredKeys.value.map(createRow))
 
 const currentPage = ref(1)
@@ -257,7 +268,7 @@ watch([filteredKeys, usePagination], () => {
     ? clampPage(currentPage.value, filteredKeys.value.length, itemsPerPage.value)
     : 1
 })
-watch([itemsPerPage, searchQuery], () => {
+watch([itemsPerPage, searchQuery, searchOptions], () => {
   currentPage.value = 1
 })
 // A new page starts at its first row instead of inheriting the previous page's scroll position.

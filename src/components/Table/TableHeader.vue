@@ -14,22 +14,18 @@
         </p>
       </div>
       <div class="table-toolbar" role="group" :aria-label="$t('table.controls_label')">
-        <label class="table-toolbar__search control flex min-w-0 items-center"
-          ><span class="sr-only">{{ $t('table.search_placeholder') }}</span
-          ><i-material-symbols-search
-            class="ml-[0.7rem] shrink-0 text-muted"
-            aria-hidden="true" /><input
-            class="h-[calc(var(--control-height)-2px)] min-w-0 w-full border-0 bg-transparent px-[0.7rem]"
-            :value="searchQuery"
-            type="search"
-            autocomplete="off"
-            autocapitalize="none"
-            autocorrect="off"
-            spellcheck="false"
-            enterkeyhint="search"
+        <div class="table-toolbar__search min-w-0">
+          <SearchField
+            v-model="searchQuery"
+            v-model:options="searchOptions"
+            :invalid="Boolean(searchError)"
+            :aria-label="$t('table.search_placeholder')"
+            :aria-describedby="searchError ? 'table-search-error' : undefined"
             :placeholder="$t('table.search_placeholder')"
-            @input="emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
-        /></label>
+          >
+            <i-material-symbols-search class="ml-[0.7rem] shrink-0 text-muted" aria-hidden="true" />
+          </SearchField>
+        </div>
         <LanguageSelector
           class="table-toolbar__languages font-mono"
           v-model="selectedLanguages"
@@ -112,21 +108,24 @@
 import { computed, nextTick, ref, watch } from 'vue'
 import { useDismissiblePopover } from '@/composables/useDismissiblePopover'
 import type { LanguageMetadata } from '@/data/languages'
+import type { SearchOptions } from '@/domain/text-matcher'
 import { readBooleanPreference, writeStoredValue } from '@/utils/storage'
 import LanguageSelector from '../Query/LanguageSelector.vue'
+import SearchField from '../SearchField.vue'
 import FullLanguageFilesOption from '../FullLanguageFilesOption.vue'
 import TableSectionNav from './TableSectionNav.vue'
 
 const props = defineProps<{
-  searchQuery: string
+  searchError: string
   minecraftVersion: string
   languages: readonly LanguageMetadata[]
   exportFeedback?: string
 }>()
 const emit = defineEmits<{
-  'update:searchQuery': [string]
   download: [{ type: 'tsv' | 'csv' | 'json' | 'xml' | 'xlsx'; all: boolean }]
 }>()
+const searchQuery = defineModel<string>('searchQuery', { required: true })
+const searchOptions = defineModel<SearchOptions>('searchOptions', { required: true })
 const selectedLanguages = defineModel<string[]>('selectedLanguages', {
   default: () => ['en_us', 'zh_cn', 'zh_hk', 'zh_tw', 'lzh'],
 })

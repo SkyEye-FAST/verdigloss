@@ -1,4 +1,5 @@
 import type { LanguageCode } from '@/data/languages'
+import type { TextMatcher } from '@/domain/text-matcher'
 import type { LanguageFile } from '@/services/translation-data'
 
 export const TABLE_PAGE_SIZE = 50
@@ -7,16 +8,15 @@ export function filterTranslationKeys(
   keys: readonly string[],
   dictionaries: Partial<Record<LanguageCode, LanguageFile>>,
   languages: readonly LanguageCode[],
-  query: string,
+  matches: TextMatcher,
 ) {
-  const normalized = query.trim().toLocaleLowerCase()
-  if (!normalized) return keys
   return keys.filter(
     (key) =>
-      key.toLocaleLowerCase().includes(normalized) ||
-      languages.some((language) =>
-        dictionaries[language]?.[key]?.toLocaleLowerCase().includes(normalized),
-      ),
+      matches(key) ||
+      languages.some((language) => {
+        const text = dictionaries[language]?.[key]
+        return text !== undefined && matches(text)
+      }),
   )
 }
 

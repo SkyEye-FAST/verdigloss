@@ -174,6 +174,13 @@
     "title": "Minecraft 譯名認知測驗",
     "translation": "譯名"
   },
+  "search_options": {
+    "caseSensitive": "區分大小寫",
+    "invalid_regex": "規則運算式無效：{reason}",
+    "label": "搜尋選項",
+    "regex": "使用規則運算式",
+    "wholeWord": "全字拼寫須相符"
+  },
   "table": {
     "action": {
       "colors": "顏色表",

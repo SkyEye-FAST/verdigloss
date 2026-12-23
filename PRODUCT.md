@@ -31,6 +31,7 @@ Verdigloss is a single-page reference desk for searching, comparing, exporting, 
 
 - **Confirmed capabilities:**
   - **Query (`/`):** Search by English source string, translation key, or target-language translation across every in-game language (listed in `src/assets/mc_lang/languages.json`; 17 featured languages come first), with a shared saved preference to switch between filtered `valid/` and complete `full/` language files.
+  - **Search options (`/` and `/table`):** Match case, match whole word (in any script), and regular expressions, with an explanation when an expression is invalid.
   - **Table (`/table`):** Multi-language column comparison, filtering, pagination or full-table display, and client-side export (current page or all filtered rows) in CSV, TSV, JSON, XML, and lazily loaded XLSX.
   - **Colour Table (`/table/color`):** Minecraft dye and colour translation reference with current and legacy dye icons, plus toggles for Korean mixed script and Vietnamese Chữ Nôm variants.
   - **Quiz (`/quiz`, `/quiz/:code`):** Target-language mastery practice in the featured languages (using `valid/` entries that are non-empty and differ from English; minimum 10 eligible questions) with hints, character-level feedback, difficulty ratings, timer mode, summaries, and deterministic shareable `v1.<id>...` quiz codes.

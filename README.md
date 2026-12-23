@@ -23,6 +23,7 @@ You can use Verdigloss at the following links:
 ## Features
 
 - [x] Search by English source text, translation key, or any language available in the game
+- [x] Match case, match whole words, or use regular expressions on the query and table pages
 - [x] Switch query and table pages between filtered and full language files with a shared, saved preference
 - [x] Compare selected language columns, filter results, paginate, and export CSV, TSV, JSON, XML, or XLSX
 - [x] Shareable, versioned quiz codes with legacy-code compatibility
@@ -90,8 +91,8 @@ pnpm exec playwright install chromium
 
 - `src/app/` configures application bootstrap, route titles, router, and interface i18n.
 - `src/components/` contains the query, table, quiz, colour reference, and shared shell.
-- `src/domain/` contains quiz-code, scoring, matching, and timing logic.
-- `src/features/` holds query indexes, table pagination, and colour data.
+- `src/domain/` contains quiz-code, scoring, matching, text-search, and timing logic.
+- `src/features/` holds the query search, table pagination, and colour data.
 - `src/services/` lazily imports language JSON and manages browser exports.
 - `scripts/` owns deterministic generated-data validation, web-font generation, and bundle budgets.
 

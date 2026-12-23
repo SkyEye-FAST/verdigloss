@@ -64,17 +64,12 @@
                 <i-material-symbols-search class="label-icon" aria-hidden="true" />
                 {{ $t('query.query_content') }}
               </label>
-              <input
+              <SearchField
                 id="queryContent"
                 v-model="queryContent"
-                class="control w-full min-w-0 px-3"
-                type="search"
-                autocomplete="off"
-                autocapitalize="none"
-                autocorrect="off"
-                spellcheck="false"
-                enterkeyhint="search"
-                aria-describedby="query-result-count"
+                v-model:options="searchOptions"
+                :invalid="hasInvalidPattern"
+                :aria-describedby="hasInvalidPattern ? 'query-error' : 'query-result-count'"
                 @input="onQueryInput"
                 @keydown.enter="focusSelectedMatch"
               />
@@ -172,7 +167,7 @@
       </div>
       <div class="main-content">
         <Transition name="motion-status">
-          <div v-if="error" class="error page-state" role="alert">
+          <div v-if="error" id="query-error" class="error page-state" role="alert">
             <i-material-symbols-search-off aria-hidden="true" />
             {{ error }}
           </div>
@@ -219,11 +214,7 @@
                 :class="lang.typographyClass"
               >
                 <th scope="row" class="lang-name">{{ lang.gameName }}</th>
-                <td class="string">
-                  {{
-                    selectedTranslation?.translations.find((t) => t.code === lang.code)?.text || '—'
-                  }}
-                </td>
+                <td class="string">{{ lang.text || '—' }}</td>
               </tr>
             </tbody>
           </table>
@@ -246,9 +237,17 @@ import { useI18n } from 'vue-i18n'
 import mcVersion from '@/assets/mc_lang/version.txt?raw'
 import { useDarkMode } from '@/composables/useDarkMode'
 import { useTranslationData } from '@/composables/useTranslationData'
-import { type LanguageCode, languageByCode, languageList, languageRegistry } from '@/data/languages'
-import { getSearchIndex, type QueryMode } from '@/features/query/search-index'
 import {
+  isLanguageCode,
+  type LanguageCode,
+  languageByCode,
+  languageList,
+  languageRegistry,
+} from '@/data/languages'
+import { createTextMatcher, type SearchOptions } from '@/domain/text-matcher'
+import { type QueryMode, searchLanguageFile } from '@/features/query/search'
+import {
+  readBooleanPreference,
   readLanguageList,
   readStringPreference,
   writeStoredValue,
@@ -257,28 +256,12 @@ import {
 import { textWidth } from '@/utils/text'
 
 import LanguageSelector from './Query/LanguageSelector.vue'
+import SearchField from './SearchField.vue'
 import SelectMenu from './SelectMenu.vue'
 import FullLanguageFilesOption from './FullLanguageFilesOption.vue'
 
 const { t } = useI18n()
-const minecraftVersion = ref(mcVersion)
-
-interface Translation {
-  language: string
-  name: string
-  key?: string
-}
-
-interface SelectedTranslation {
-  source: string
-  key: string
-  category: string
-  translations: {
-    code: string
-    name: string
-    text: string
-  }[]
-}
+const minecraftVersion = mcVersion.trim()
 
 const languages = languageRegistry.filter((language) => language.availableInQuery)
 
@@ -360,6 +343,7 @@ const afterSettingsLeave = (element: Element) => {
 }
 const queryMode = ref<QueryMode>(readStringPreference('queryMode', 'source') as QueryMode)
 const queryLang = ref(readStringPreference('queryLang', 'zh_cn'))
+const queryLanguage = computed(() => (isLanguageCode(queryLang.value) ? queryLang.value : 'zh_cn'))
 const queryContent = ref(readStringPreference('queryContent', 'The End'))
 const localeKey = ref(readStringPreference('localeKey', 'advancements.end.respawn_dragon.title'))
 const selectedLanguages = ref<LanguageCode[]>(
@@ -370,9 +354,14 @@ const selectedLanguages = ref<LanguageCode[]>(
     ['query:selectedLanguages'],
   ),
 )
-const translations = ref<Translation[]>([])
+const regexPreferenceKey = 'verdigloss:query:regex:v1'
+const searchOptions = ref<SearchOptions>({
+  caseSensitive: readBooleanPreference('verdigloss:query:caseSensitive:v1', false),
+  wholeWord: readBooleanPreference('verdigloss:query:wholeWord:v1', false),
+  regex: readBooleanPreference(regexPreferenceKey, false),
+})
 const error = ref('')
-const selectedTranslation = ref<SelectedTranslation | null>(null)
+const selectedKey = ref('')
 const { isDarkMode } = useDarkMode()
 
 onMounted(() => {
@@ -382,25 +371,18 @@ onMounted(() => {
 const { files: langFiles, useFullLanguageFiles, ensureLanguages } = useTranslationData()
 let searchRevision = 0
 
-const availableKeys = computed(() => {
-  if (!queryContent.value) return []
-  const language = queryMode.value === 'translation' ? getLanguageCode(queryLang.value) : 'en_us'
-  const data = language ? langFiles.value[language] : undefined
-  if (!language || !data) return []
-  const mode = queryMode.value === 'source' ? 'source' : queryMode.value
-  return getSearchIndex(language, data)
-    .search(mode, queryContent.value, 100)
-    .map((result) => result.key)
-})
+const matcher = computed(() => createTextMatcher(queryContent.value, searchOptions.value))
+const hasInvalidPattern = computed(() => Boolean(error.value) && !matcher.value.ok)
+
 const matches = computed(() => {
-  const target =
-    queryMode.value === 'translation'
-      ? languageByCode[getLanguageCode(queryLang.value) ?? 'en_us']
-      : languageByCode.en_us
-  const labels = langFiles.value[target.code] ?? {}
-  return availableKeys.value.map((key) => ({
+  const matchesText = matcher.value
+  if (!queryContent.value.trim() || !matchesText.ok) return []
+  const target = languageByCode[queryMode.value === 'translation' ? queryLanguage.value : 'en_us']
+  const labels = langFiles.value[target.code]
+  if (!labels) return []
+  return searchLanguageFile(labels, queryMode.value, matchesText.value).map((key) => ({
     key,
-    label: labels[key] ?? '',
+    label: labels[key],
     htmlLang: target.htmlLang,
     dir: target.dir,
     typographyClass: target.typographyClass,
@@ -436,11 +418,8 @@ function revealCheckedMatch() {
 const resultAnnouncement = computed(() => {
   if (error.value) return ''
   if (!queryContent.value.trim()) return ''
-  return t(
-    'query.results.matching',
-    { count: availableKeys.value.length },
-    availableKeys.value.length,
-  )
+  const count = matches.value.length
+  return t('query.results.matching', { count }, count)
 })
 
 const isCompactLayout = useMediaQuery('(max-width: 800px)')
@@ -459,12 +438,10 @@ function onMatchClick(event: MouseEvent) {
   if (event.detail === 0 || !isCompactLayout.value) return
   revealResultAfterSearch = true
   // Re-tapping the current match fires no change event.
-  if ((event.target as HTMLInputElement).value === selectedTranslation.value?.key)
-    void revealResult()
+  if ((event.target as HTMLInputElement).value === selectedKey.value) void revealResult()
 }
 
 async function selectKey(key: string) {
-  if (!key) return
   // A search still pending from typing would replace this choice with the first match.
   onQueryInput.cancel()
   localeKey.value = key
@@ -472,18 +449,24 @@ async function selectKey(key: string) {
   if (revealResultAfterSearch) void revealResult()
 }
 
-const displayLanguages = computed(() => {
-  return languages.filter((lang) => selectedLanguages.value.includes(lang.code))
+const selectedTranslation = computed(() => {
+  const key = selectedKey.value
+  if (!key) return null
+  return { key, source: langFiles.value.en_us?.[key] ?? '', category: getCategoryFromKey(key) }
 })
+
+const displayLanguages = computed(() =>
+  languages
+    .filter((lang) => selectedLanguages.value.includes(lang.code))
+    .map((lang) => ({ ...lang, text: langFiles.value[lang.code]?.[selectedKey.value] ?? '' })),
+)
 
 /** Names stay within these widths in nearly every language; wider text is a sentence or more. */
 const isLongResult = computed(() => {
   const result = selectedTranslation.value
   if (!result) return false
-  const shown = new Set<string>(displayLanguages.value.map((language) => language.code))
   return (
-    textWidth(result.source) > 40 ||
-    result.translations.some(({ code, text }) => shown.has(code) && textWidth(text) > 50)
+    textWidth(result.source) > 40 || displayLanguages.value.some(({ text }) => textWidth(text) > 50)
   )
 })
 
@@ -506,114 +489,27 @@ const getCategoryFromKey = (key: string): string => {
 
 const search = async () => {
   const revision = ++searchRevision
-  const target = queryMode.value === 'translation' ? getLanguageCode(queryLang.value) : undefined
-  await ensureLanguages(['en_us', ...selectedLanguages.value, ...(target ? [target] : [])])
+  await ensureLanguages([
+    'en_us',
+    ...selectedLanguages.value,
+    ...(queryMode.value === 'translation' ? [queryLanguage.value] : []),
+  ])
   if (revision !== searchRevision) return
   error.value = ''
-  translations.value = []
 
-  if (!queryContent.value.trim() && !localeKey.value) {
-    error.value = t('query.error.missing_query_content')
+  const match = matches.value.find(({ key }) => key === localeKey.value) ?? matches.value[0]
+  // The expression has run without hanging the page, so a reload can restore it.
+  writeStoredValue(regexPreferenceKey, searchOptions.value.regex)
+  if (match) {
+    localeKey.value = match.key
+    selectedKey.value = match.key
     return
   }
-
-  switch (queryMode.value) {
-    case 'key':
-      searchByKey(queryContent.value || localeKey.value)
-      break
-    case 'source':
-      searchBySourceText(queryContent.value)
-      break
-    case 'translation':
-      searchByTranslation(queryContent.value)
-      break
-  }
-
-  if (translations.value.length === 0) {
-    error.value = t('query.error.no-matching-translations')
-    selectedTranslation.value = null
-    return
-  }
-
-  if (translations.value.length === 1 || localeKey.value) {
-    const keyToUse = localeKey.value || translations.value[0]?.key
-    if (keyToUse) {
-      localeKey.value = keyToUse
-      updateSelectedTranslation(keyToUse)
-    }
-  } else {
-    const tx = translations.value
-    const firstKey = tx[0]?.key
-    if (firstKey) {
-      localeKey.value = firstKey
-      updateSelectedTranslation(firstKey)
-    }
-  }
-}
-
-const searchByKey = (key: string) => {
-  const searchText = key.trim().toLowerCase()
-  if (!searchText) return
-  const english = langFiles.value.en_us
-  if (!english) return
-  getSearchIndex('en_us', english)
-    .search('key', searchText)
-    .forEach((result) => collectTranslationsForKey(result.key))
-}
-
-const searchBySourceText = (text: string) => {
-  const searchText = text.trim().toLowerCase()
-  if (!searchText) return
-  const english = langFiles.value.en_us
-  if (!english) return
-  getSearchIndex('en_us', english)
-    .search('source', searchText)
-    .forEach((result) => collectTranslationsForKey(result.key))
-}
-
-const searchByTranslation = (text: string) => {
-  const searchText = text.trim().toLowerCase()
-  if (!searchText) return
-
-  const langCode = getLanguageCode(queryLang.value)
-  const data = langCode ? langFiles.value[langCode] : undefined
-  if (!langCode || !data) return
-  getSearchIndex(langCode, data)
-    .search('translation', searchText)
-    .forEach((result) => collectTranslationsForKey(result.key))
-}
-
-const collectTranslationsForKey = (key: string) => {
-  const en = langFiles.value.en_us || {}
-  translations.value.push({
-    language: 'en_us',
-    name: en[key] || key,
-    key: key,
-  })
-}
-
-const getLanguageCode = (lang: string): LanguageCode | undefined => {
-  return languageList.includes(lang as LanguageCode) ? (lang as LanguageCode) : undefined
-}
-
-const updateSelectedTranslation = (key: string) => {
-  const source = (langFiles.value.en_us || {})[key] || ''
-  const category = getCategoryFromKey(key)
-
-  const filteredTranslations = languages
-    .filter((lang) => lang.code !== 'en_us')
-    .map((lang) => ({
-      code: lang.code,
-      name: lang.gameName,
-      text: (langFiles.value[lang.code] || {})[key] || '',
-    }))
-
-  selectedTranslation.value = {
-    source,
-    key,
-    category,
-    translations: filteredTranslations,
-  }
+  selectedKey.value = ''
+  if (!queryContent.value.trim()) error.value = t('query.error.missing_query_content')
+  else if (!matcher.value.ok)
+    error.value = t('search_options.invalid_regex', { reason: matcher.value.error })
+  else error.value = t('query.error.no-matching-translations')
 }
 
 type DebouncedFunction<T extends (...args: unknown[]) => unknown> = {
@@ -652,9 +548,8 @@ function debounce<T extends (...args: unknown[]) => unknown>(
 }
 
 const onQueryInput = debounce(() => {
-  selectedTranslation.value = null
+  selectedKey.value = ''
   error.value = ''
-  translations.value = []
   localeKey.value = ''
 
   if (!queryContent.value.trim()) {
@@ -668,8 +563,7 @@ watch(
   useFullLanguageFiles,
   () => {
     onQueryInput.cancel()
-    selectedTranslation.value = null
-    translations.value = []
+    selectedKey.value = ''
     error.value = ''
     localeKey.value = ''
     void search()
@@ -677,21 +571,34 @@ watch(
   { flush: 'sync' },
 )
 
+watch(searchOptions, () => onQueryInput())
+
 watch(
-  [queryMode, queryLang, queryContent, localeKey, selectedLanguages],
-  ([mode, lang, content, key, langs]) => {
+  [queryMode, queryLang, queryContent, localeKey, selectedLanguages, searchOptions],
+  ([mode, lang, content, key, langs, options]) => {
     writeStringPreference('queryMode', mode)
     writeStringPreference('queryLang', lang)
     writeStringPreference('queryContent', content)
     writeStringPreference('localeKey', key)
     writeStoredValue('verdigloss:query:selectedLanguages:v1', langs)
+    writeStoredValue('verdigloss:query:caseSensitive:v1', options.caseSensitive)
+    writeStoredValue('verdigloss:query:wholeWord:v1', options.wholeWord)
   },
+)
+
+/**
+ * A runaway expression hangs the page. If it were stored right away, every reload would hang too,
+ * so whatever changes the searched text turns the stored option off until `search` has finished.
+ */
+watch(
+  [queryMode, queryLang, queryContent, searchOptions, useFullLanguageFiles],
+  () => writeStoredValue(regexPreferenceKey, false),
+  { flush: 'sync' },
 )
 
 watch([localeKey, matches], () => void nextTick(revealCheckedMatch), { flush: 'post' })
 
 onMounted(async () => {
-  await ensureLanguages(['en_us', ...selectedLanguages.value, queryLang.value as LanguageCode])
   if (localeKey.value) {
     void search()
   } else if (queryContent.value) {

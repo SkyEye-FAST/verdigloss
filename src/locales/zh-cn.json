@@ -174,6 +174,13 @@
     "title": "Minecraft 译名认知测验",
     "translation": "译名"
   },
+  "search_options": {
+    "caseSensitive": "区分大小写",
+    "invalid_regex": "正则表达式无效：{reason}",
+    "label": "搜索选项",
+    "regex": "使用正则表达式",
+    "wholeWord": "全字匹配"
+  },
   "table": {
     "action": {
       "colors": "颜色表",

@@ -50,6 +50,7 @@ declare module 'vue' {
     NotFoundPage: typeof import('./src/components/NotFoundPage.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    SearchField: typeof import('./src/components/SearchField.vue')['default']
     SelectMenu: typeof import('./src/components/SelectMenu.vue')['default']
     StateLegend: typeof import('./src/components/Quiz/StateLegend.vue')['default']
     TableHeader: typeof import('./src/components/Table/TableHeader.vue')['default']

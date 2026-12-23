@@ -4,7 +4,8 @@ import { documentTitleFor } from '@/app/document-title'
 import { router } from '@/app/router'
 import { languageList } from '@/data/languages'
 import { splitTrailingAnnotation } from '@/features/colors/color-data'
-import { getSearchIndex, SearchIndex } from '@/features/query/search-index'
+import { createTextMatcher, type SearchOptions } from '@/domain/text-matcher'
+import { searchLanguageFile } from '@/features/query/search'
 import { clampPage, filterTranslationKeys, pageKeys } from '@/features/table/table-data'
 import { getPageWindow } from '@/features/table/pagination'
 import { isInBedrock, loadLanguage, TranslationDataError } from '@/services/translation-data'
@@ -17,6 +18,17 @@ import {
   type ExportRow,
 } from '@/services/exports'
 
+const matcherFor = (query: string, options: Partial<SearchOptions> = {}) => {
+  const matcher = createTextMatcher(query, {
+    caseSensitive: false,
+    wholeWord: false,
+    regex: false,
+    ...options,
+  })
+  if (!matcher.ok) throw new Error(matcher.error)
+  return matcher.value
+}
+
 describe('phase-two data boundaries', () => {
   it('caches language loading and exposes a clear failure', async () => {
     const first = loadLanguage('en_us')
@@ -26,17 +38,16 @@ describe('phase-two data boundaries', () => {
     expect(languageList).toContain('en_us')
   })
 
-  it('builds predictable capped search indexes', () => {
-    const index = new SearchIndex('en_us', {
-      'item.apple': 'Apple',
-      'block.apple': 'Apple block',
-      stone: 'Stone',
-    })
-    expect(index.search('key', 'apple')).toHaveLength(2)
-    expect(index.search('source', 'APPLE', 1)).toEqual([
-      { key: 'item.apple', matchedValue: '', mode: 'source', language: 'en_us' },
+  it('searches keys or text in file order up to a limit', () => {
+    const data = { 'item.apple': 'Apple', 'block.apple': 'Apple block', stone: 'Stone' }
+    expect(searchLanguageFile(data, 'key', matcherFor('apple'))).toEqual([
+      'item.apple',
+      'block.apple',
     ])
-    expect(getSearchIndex('en_us', { stone: 'Stone' }).search('key', 'stone')).toHaveLength(1)
+    expect(searchLanguageFile(data, 'source', matcherFor('APPLE'), 1)).toEqual(['item.apple'])
+    expect(searchLanguageFile(data, 'source', matcherFor('^apple$', { regex: true }))).toEqual([
+      'item.apple',
+    ])
   })
 
   it('loads Bedrock Edition separately, under the Java Edition language codes', async () => {
@@ -52,16 +63,13 @@ describe('phase-two data boundaries', () => {
     )
   })
 
-  it('keeps filtered and full language data and search indexes separate', async () => {
+  it('keeps filtered and full language data separate', async () => {
     const valid = await loadLanguage('en_us', 'valid')
     const full = await loadLanguage('en_us', 'full')
     expect(full['gui.done']).toBe('Done')
     expect(valid['gui.done']).toBeUndefined()
     expect(loadLanguage('en_us', 'full')).toBe(loadLanguage('en_us', 'full'))
     expect(full).not.toBe(valid)
-    expect(getSearchIndex('en_us', valid).search('key', 'gui.done')).toEqual([])
-    expect(getSearchIndex('en_us', full).search('key', 'gui.done')).toHaveLength(1)
-    expect(getSearchIndex('en_us', valid).search('key', 'gui.done')).toEqual([])
   })
 
   it('filters only selected loaded columns and clamps pagination without page zero', () => {
@@ -69,12 +77,12 @@ describe('phase-two data boundaries', () => {
       en_us: { apple: 'Apple', stone: 'Stone' },
       zh_cn: { apple: '苹果', stone: '石头' },
     }
-    expect(filterTranslationKeys(['apple', 'stone'], dictionaries, ['zh_cn'], 'stone')).toEqual([
-      'stone',
-    ])
-    expect(filterTranslationKeys(['apple', 'stone'], dictionaries, ['zh_cn'], '苹果')).toEqual([
-      'apple',
-    ])
+    expect(
+      filterTranslationKeys(['apple', 'stone'], dictionaries, ['zh_cn'], matcherFor('stone')),
+    ).toEqual(['stone'])
+    expect(
+      filterTranslationKeys(['apple', 'stone'], dictionaries, ['zh_cn'], matcherFor('苹果')),
+    ).toEqual(['apple'])
     expect(clampPage(4, 0, 50)).toBe(0)
     expect(clampPage(4, 51, 50)).toBe(2)
     expect(pageKeys(['apple'], 0)).toEqual([])
