@@ -1025,9 +1025,9 @@ onMounted(async () => {
 }
 
 .minecraft-title {
-  margin: var(--space-6) 0 0;
+  margin: var(--space-8) 0 0;
   color: var(--text);
-  font: 900 1.35rem/1.3 var(--title-font);
+  font: 900 clamp(1.45rem, 2.6vw, 2.25rem)/1.25 var(--title-font);
   text-align: center;
 }
 

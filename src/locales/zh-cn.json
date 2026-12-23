@@ -4,8 +4,8 @@
     "font": {
       "sans": "无衬线体",
       "serif": "衬线体",
-      "use_sans": "译名改用无衬线字体",
-      "use_serif": "译名改用衬线字体"
+      "use_sans": "翻译改用无衬线字体",
+      "use_serif": "翻译改用衬线字体"
     },
     "github_new_window": "Verdigloss 的 GitHub 仓库（在新窗口中打开）",
     "home": "Verdigloss 首页",
@@ -26,18 +26,18 @@
     }
   },
   "bedrock": {
-    "caption": "{source} 的基岩版译文，与Java版标准译名对照",
+    "caption": "{source} 的基岩版翻译，与Java版标准翻译对照",
     "java_keys": "用于对照的Java版键名：",
-    "java_translation": "Java版标准译名",
+    "java_translation": "Java版标准翻译",
     "missing_java": "找不到英文原文与此相同的Java版字符串。",
     "more": "等 {count} 个",
-    "note": "基岩版译文不是标准译名。Java版译名取自英文原文相同的字符串。",
-    "title": "Minecraft 基岩版译文",
-    "translation": "基岩版译文",
+    "note": "基岩版翻译不是标准翻译。Java版翻译取自英文原文相同的字符串。",
+    "title": "Minecraft 基岩版翻译",
+    "translation": "基岩版翻译",
     "versions": "基岩版 {bedrock}，对照Java版 {java}"
   },
   "error_boundary": {
-    "description": "Verdigloss 无法加载此视图。请重试，或返回译名查询页面。",
+    "description": "Verdigloss 无法加载此视图。请重试，或返回翻译查询页面。",
     "retry": "重试",
     "return_to_query": "返回查询",
     "title": "出了点问题"
@@ -65,16 +65,16 @@
     },
     "error": {
       "missing_query_content": "请输入查询内容",
-      "no-matching-translations": "找不到匹配的译名"
+      "no-matching-translations": "找不到匹配的翻译"
     },
     "java_edition": "Java版 ",
     "locale_key": "选择本地化键名",
     "nav": {
       "dark_mode": "切换深色模式",
       "github": "GitHub 仓库",
-      "query": "译名查询工具",
-      "quiz": "译名认知测验",
-      "table": "译名表",
+      "query": "翻译查询工具",
+      "quiz": "翻译认知测验",
+      "table": "翻译表",
       "toggle_font": "切换字体"
     },
     "query_content": "查询内容",
@@ -83,24 +83,24 @@
     "query_modes": {
       "key": "按本地化键名查询",
       "source": "按源字符串查询",
-      "translation": "按译文查询"
+      "translation": "按翻译查询"
     },
     "results": {
-      "caption": "{source} 的译名",
+      "caption": "{source} 的翻译",
       "enter_query": "输入查询内容以搜索本地化键名。",
       "matching": "有 {count} 个匹配的本地化键名。"
     },
     "sections": {
-      "bedrock": "基岩版译文",
-      "java": "Java版标准译名",
+      "bedrock": "基岩版翻译",
+      "java": "Java版标准翻译",
       "label": "游戏版本"
     },
     "select_languages": "选择语言",
     "table": {
       "langName": "语言名称",
-      "translation": "译名"
+      "translation": "翻译"
     },
-    "title": "Minecraft 标准译名"
+    "title": "Minecraft 标准翻译"
   },
   "quiz": {
     "actions": {
@@ -108,7 +108,7 @@
       "share_result": "分享测验结果"
     },
     "active": {
-      "answer_for": "{source} 的译名答案",
+      "answer_for": "{source} 的翻译答案",
       "blank_character": "空白字符",
       "character_feedback": "{correct} 个正确，{present} 个位置错误，{absent} 个错误，{hinted} 个提示字符。",
       "character_state_separator": "：",
@@ -120,8 +120,8 @@
       "time_remaining": "剩余 {time}",
       "timer": "测验剩余时间"
     },
-    "answer_label": "译名答案",
-    "answer_placeholder": "在此输入译名…",
+    "answer_label": "翻译答案",
+    "answer_placeholder": "在此输入翻译…",
     "character_state": {
       "absent": "错误",
       "correct": "正确",
@@ -140,7 +140,7 @@
       "timed-out": "已超时",
       "unanswered": "未作答"
     },
-    "description": "测试你对标准译名的掌握程度。",
+    "description": "测试你对标准翻译的掌握程度。",
     "eligibility": {
       "available": "此语言有 {count} 道可用题目。",
       "failure": "无法加载可用题目。请重新选择此语言。",
@@ -187,8 +187,8 @@
       "used_time": "用时：{time}"
     },
     "timer_mode": "计时模式",
-    "title": "Minecraft 译名认知测验",
-    "translation": "译名"
+    "title": "Minecraft 翻译认知测验",
+    "translation": "翻译"
   },
   "search_options": {
     "caseSensitive": "区分大小写",
@@ -208,19 +208,19 @@
       "toggle_font": "切换字体"
     },
     "author": "由 SkyEye_FAST 整理",
-    "caption": "Minecraft 译名",
+    "caption": "Minecraft 翻译",
     "colors": {
       "caption": "Minecraft 各语言的颜色名称与标识符",
       "color_id": "颜色 / 标识符",
       "color_value": "颜色值 {color}",
       "dye_icon_current": "颜色 {color} 的当前版本 Minecraft 染料图标",
       "dye_icon_legacy": "颜色 {color} 的旧版 Minecraft 染料图标",
-      "region": "颜色译名表（可左右滚动）",
+      "region": "颜色翻译表（可左右滚动）",
       "show_chu_nom": "显示喃字",
       "show_korean_mixed": "显示汉谚混写",
-      "title": "Minecraft 颜色译名表",
+      "title": "Minecraft 颜色翻译表",
       "updated": "更新于 {date}",
-      "variants": "译名变体"
+      "variants": "翻译变体"
     },
     "controls_label": "表格控件",
     "displayed_languages": "显示的语言",
@@ -254,9 +254,9 @@
     "sections": {
       "colors": "颜色",
       "label": "表格分区",
-      "standard": "标准译名"
+      "standard": "标准翻译"
     },
-    "title": "Minecraft 标准译名表",
+    "title": "Minecraft 标准翻译表",
     "use_pagination": "使用分页",
     "version_credit": "Java版 {version}，{author}"
   }
