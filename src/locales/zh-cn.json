@@ -47,16 +47,29 @@
     "title": "找不到页面"
   },
   "query": {
+    "compare_bedrock": "对照基岩版译文",
     "controls": {
       "collapse": "收起查询控件",
       "expand": "展开查询控件",
       "title": "查询控件"
     },
+    "counterpart": {
+      "keys": "基岩版键名：",
+      "java_keys": "Java版键名：",
+      "more": "等 {count} 个",
+      "missing_bedrock": "基岩版没有英文原文与此相同的字符串。",
+      "missing_java": "Java版没有英文原文与此相同的字符串。",
+      "note": "基岩版译文取自英文原文相同的字符串，仅供对照，不是标准译名。",
+      "unsupported": "基岩版不支持此语言"
+    },
+    "editions": {
+      "bedrock": "基岩版",
+      "java": "Java版"
+    },
     "error": {
       "missing_query_content": "请输入查询内容",
       "no-matching-translations": "找不到匹配的译名"
     },
-    "java_edition": "Java版 ",
     "locale_key": "选择本地化键名",
     "nav": {
       "dark_mode": "切换深色模式",
@@ -77,7 +90,8 @@
     "results": {
       "caption": "{source} 的译名",
       "enter_query": "输入查询内容以搜索本地化键名。",
-      "matching": "有 {count} 个匹配的本地化键名。"
+      "matching": "有 {count} 个匹配的本地化键名。",
+      "matching_editions": "有 {count} 个匹配的本地化键名，其中 {bedrock} 个来自基岩版。"
     },
     "select_languages": "选择语言",
     "table": {

@@ -47,16 +47,29 @@
     "title": "找不到頁面"
   },
   "query": {
+    "compare_bedrock": "對照基岩版譯文",
     "controls": {
       "collapse": "收合查詢控制項",
       "expand": "展開查詢控制項",
       "title": "查詢控制項"
     },
+    "counterpart": {
+      "keys": "基岩版鍵名：",
+      "java_keys": "Java版鍵名：",
+      "more": "等 {count} 個",
+      "missing_bedrock": "基岩版沒有英文原文與此相同的字串。",
+      "missing_java": "Java版沒有英文原文與此相同的字串。",
+      "note": "基岩版譯文取自英文原文相同的字串，僅供對照，不是標準譯名。",
+      "unsupported": "基岩版不支援此語言"
+    },
+    "editions": {
+      "bedrock": "基岩版",
+      "java": "Java版"
+    },
     "error": {
       "missing_query_content": "請輸入查詢內容",
       "no-matching-translations": "找不到符合的譯名"
     },
-    "java_edition": "Java版 ",
     "locale_key": "選擇本地化鍵名",
     "nav": {
       "dark_mode": "切換深色模式",
@@ -77,7 +90,8 @@
     "results": {
       "caption": "{source} 的譯名",
       "enter_query": "輸入查詢內容以搜尋本地化鍵名。",
-      "matching": "有 {count} 個符合的本地化鍵名。"
+      "matching": "有 {count} 個符合的本地化鍵名。",
+      "matching_editions": "有 {count} 個符合的本地化鍵名，其中 {bedrock} 個來自基岩版。"
     },
     "select_languages": "選擇語言",
     "table": {

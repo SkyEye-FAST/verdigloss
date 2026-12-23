@@ -5,7 +5,7 @@ import { router } from '@/app/router'
 import { languageList } from '@/data/languages'
 import { splitTrailingAnnotation } from '@/features/colors/color-data'
 import { createTextMatcher, type SearchOptions } from '@/domain/text-matcher'
-import { searchLanguageFile } from '@/features/query/search'
+import { keysWithSource, searchLanguageFile, textVariants } from '@/features/query/search'
 import { clampPage, filterTranslationKeys, pageKeys } from '@/features/table/table-data'
 import { getPageWindow } from '@/features/table/pagination'
 import { isInBedrock, loadLanguage, TranslationDataError } from '@/services/translation-data'
@@ -47,6 +47,17 @@ describe('phase-two data boundaries', () => {
     expect(searchLanguageFile(data, 'source', matcherFor('APPLE'), 1)).toEqual(['item.apple'])
     expect(searchLanguageFile(data, 'source', matcherFor('^apple$', { regex: true }))).toEqual([
       'item.apple',
+    ])
+  })
+
+  it('connects the editions through their English text', () => {
+    const english = { a: 'Mode', b: 'mode', c: ' Mode ', d: 'Model', e: '' }
+    expect(keysWithSource(english, 'Mode')).toEqual(['a', 'c'])
+    expect(keysWithSource(english, 'MODE')).toEqual(['a', 'b', 'c'])
+    expect(keysWithSource(english, '')).toEqual([])
+    expect(textVariants({ a: '模式', b: '方式', c: '模式' }, ['a', 'b', 'c', 'd'])).toEqual([
+      { text: '模式', keys: ['a', 'c'] },
+      { text: '方式', keys: ['b'] },
     ])
   })
 

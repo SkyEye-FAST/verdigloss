@@ -96,7 +96,19 @@
                 @change="search"
               />
             </div>
-            <FullLanguageFilesOption v-model="useFullLanguageFiles" />
+            <div class="flex flex-wrap items-center gap-x-[var(--space-5)]">
+              <FullLanguageFilesOption v-model="useFullLanguageFiles" />
+              <label
+                class="inline-flex min-h-[var(--control-height)] items-center gap-2 text-[0.9rem] text-content-secondary"
+              >
+                <input
+                  v-model="compareBedrock"
+                  class="size-[1.1rem] shrink-0 accent-accent"
+                  type="checkbox"
+                />
+                <span>{{ $t('query.compare_bedrock') }}</span>
+              </label>
+            </div>
           </div>
         </Transition>
         <button
@@ -142,14 +154,14 @@
           aria-labelledby="query-matches-label"
           data-testid="query-matches"
         >
-          <label v-for="match in matches" :key="match.key" class="match-option">
+          <label v-for="match in matches" :key="match.id" class="match-option">
             <input
               v-model="localeKey"
               type="radio"
               name="query-match"
-              :value="match.key"
+              :value="match.id"
               @click="onMatchClick"
-              @change="selectKey(match.key)"
+              @change="selectMatch(match.id)"
             />
             <span class="match-option__text">
               <span
@@ -160,7 +172,12 @@
                 :dir="match.dir"
                 >{{ match.label }}</span
               >
-              <code class="match-option__key">{{ match.key }}</code>
+              <span class="match-option__key">
+                <span v-if="match.edition === 'bedrock'" class="edition-badge">{{
+                  $t('query.editions.bedrock')
+                }}</span>
+                <code>{{ match.key }}</code>
+              </span>
             </span>
           </label>
         </div>
@@ -186,7 +203,12 @@
           <h2 id="query-result-title" class="title en-us" lang="en-US">
             {{ selectedTranslation.source }}
           </h2>
-          <p class="subtitle">{{ selectedTranslation.key }}</p>
+          <p class="subtitle">
+            <span v-if="selectedTranslation.edition === 'bedrock'" class="edition-badge">{{
+              $t('query.editions.bedrock')
+            }}</span>
+            {{ selectedTranslation.key }}
+          </p>
           <table :class="'table-' + (selectedTranslation?.category || 'block')">
             <caption class="sr-only">
               <i18n-t keypath="query.results.caption">
@@ -200,9 +222,13 @@
                 <th scope="col">
                   {{ $t('query.table.langName') }}
                 </th>
-                <th scope="col">
+                <th v-if="!compareBedrock" scope="col">
                   {{ $t('query.table.translation') }}
                 </th>
+                <template v-else>
+                  <th scope="col">{{ $t('query.editions.java') }}</th>
+                  <th scope="col">{{ $t('query.editions.bedrock') }}</th>
+                </template>
               </tr>
             </thead>
             <tbody>
@@ -214,13 +240,49 @@
                 :class="lang.typographyClass"
               >
                 <th scope="row" class="lang-name">{{ lang.gameName }}</th>
-                <td class="string">{{ lang.text || '—' }}</td>
+                <td v-for="cell in lang.cells" :key="cell.edition" class="string">
+                  <span v-if="!cell.available" class="cell-note" :lang="locale" dir="auto">{{
+                    $t('query.counterpart.unsupported')
+                  }}</span>
+                  <template v-else-if="!cell.variants.length">{{ '—' }}</template>
+                  <div v-for="variant in cell.variants" :key="variant.text">
+                    {{ variant.text }}
+                    <code v-if="cell.variants.length > 1" class="variant-keys" dir="ltr">{{
+                      summarizeKeys(variant.keys)
+                    }}</code>
+                  </div>
+                </td>
               </tr>
             </tbody>
           </table>
+          <div v-if="compareBedrock" class="counterpart">
+            <p v-if="counterpartKeys.length">
+              {{
+                $t(
+                  selectedTranslation.edition === 'java'
+                    ? 'query.counterpart.keys'
+                    : 'query.counterpart.java_keys',
+                )
+              }}
+              <code>{{ summarizeKeys(counterpartKeys) }}</code>
+            </p>
+            <p v-else>
+              {{
+                $t(
+                  selectedTranslation.edition === 'java'
+                    ? 'query.counterpart.missing_bedrock'
+                    : 'query.counterpart.missing_java',
+                )
+              }}
+            </p>
+            <p>{{ $t('query.counterpart.note') }}</p>
+          </div>
           <p class="minecraft-title">
             {{ $t('query.title') }}<br />
-            {{ $t('query.java_edition') }}{{ minecraftVersion }}
+            {{ $t('query.editions.java') }} {{ minecraftVersion }}
+            <template v-if="compareBedrock">
+              <br />{{ $t('query.editions.bedrock') }} {{ bedrockVersion }}
+            </template>
           </p>
         </section>
       </div>
@@ -235,6 +297,7 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import mcVersion from '@/assets/mc_lang/version.txt?raw'
+import mcbeVersion from '@/assets/mcbe_lang/version.txt?raw'
 import { useDarkMode } from '@/composables/useDarkMode'
 import { useTranslationData } from '@/composables/useTranslationData'
 import {
@@ -245,7 +308,13 @@ import {
   languageRegistry,
 } from '@/data/languages'
 import { createTextMatcher, type SearchOptions } from '@/domain/text-matcher'
-import { type QueryMode, searchLanguageFile } from '@/features/query/search'
+import {
+  keysWithSource,
+  type QueryMode,
+  searchLanguageFile,
+  textVariants,
+} from '@/features/query/search'
+import { type Edition, isInBedrock } from '@/services/translation-data'
 import {
   readBooleanPreference,
   readLanguageList,
@@ -260,8 +329,9 @@ import SearchField from './SearchField.vue'
 import SelectMenu from './SelectMenu.vue'
 import FullLanguageFilesOption from './FullLanguageFilesOption.vue'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const minecraftVersion = mcVersion.trim()
+const bedrockVersion = mcbeVersion.trim()
 
 const languages = languageRegistry.filter((language) => language.availableInQuery)
 
@@ -354,21 +424,31 @@ const selectedLanguages = ref<LanguageCode[]>(
     ['query:selectedLanguages'],
   ),
 )
+/** Names a key together with its edition, because some keys exist in both. */
+const matchId = (edition: Edition, key: string) => (edition === 'java' ? key : `bedrock:${key}`)
+
 const regexPreferenceKey = 'verdigloss:query:regex:v1'
 const searchOptions = ref<SearchOptions>({
   caseSensitive: readBooleanPreference('verdigloss:query:caseSensitive:v1', false),
   wholeWord: readBooleanPreference('verdigloss:query:wholeWord:v1', false),
   regex: readBooleanPreference(regexPreferenceKey, false),
 })
+const compareBedrock = ref(readBooleanPreference('verdigloss:query:compareBedrock:v1', false))
 const error = ref('')
-const selectedKey = ref('')
+const selected = ref<{ edition: Edition; key: string } | null>(null)
 const { isDarkMode } = useDarkMode()
 
 onMounted(() => {
   document.body.classList.toggle('dark-mode', isDarkMode.value)
 })
 
-const { files: langFiles, useFullLanguageFiles, ensureLanguages } = useTranslationData()
+const { files: javaFiles, useFullLanguageFiles, ensureLanguages } = useTranslationData()
+const { files: bedrockFiles, ensureLanguages: ensureBedrockLanguages } =
+  useTranslationData('bedrock')
+const editions = computed(() => [
+  { edition: 'java' as const, files: javaFiles.value },
+  ...(compareBedrock.value ? [{ edition: 'bedrock' as const, files: bedrockFiles.value }] : []),
+])
 let searchRevision = 0
 
 const matcher = computed(() => createTextMatcher(queryContent.value, searchOptions.value))
@@ -378,15 +458,19 @@ const matches = computed(() => {
   const matchesText = matcher.value
   if (!queryContent.value.trim() || !matchesText.ok) return []
   const target = languageByCode[queryMode.value === 'translation' ? queryLanguage.value : 'en_us']
-  const labels = langFiles.value[target.code]
-  if (!labels) return []
-  return searchLanguageFile(labels, queryMode.value, matchesText.value).map((key) => ({
-    key,
-    label: labels[key],
-    htmlLang: target.htmlLang,
-    dir: target.dir,
-    typographyClass: target.typographyClass,
-  }))
+  return editions.value.flatMap(({ edition, files }) => {
+    const labels = files[target.code]
+    if (!labels) return []
+    return searchLanguageFile(labels, queryMode.value, matchesText.value).map((key) => ({
+      id: matchId(edition, key),
+      edition,
+      key,
+      label: labels[key],
+      htmlLang: target.htmlLang,
+      dir: target.dir,
+      typographyClass: target.typographyClass,
+    }))
+  })
 })
 const matchList = ref<HTMLElement | null>(null)
 
@@ -419,7 +503,9 @@ const resultAnnouncement = computed(() => {
   if (error.value) return ''
   if (!queryContent.value.trim()) return ''
   const count = matches.value.length
-  return t('query.results.matching', { count }, count)
+  if (!compareBedrock.value) return t('query.results.matching', { count }, count)
+  const bedrock = matches.value.filter((match) => match.edition === 'bedrock').length
+  return t('query.results.matching_editions', { count, bedrock }, count)
 })
 
 const isCompactLayout = useMediaQuery('(max-width: 800px)')
@@ -438,35 +524,73 @@ function onMatchClick(event: MouseEvent) {
   if (event.detail === 0 || !isCompactLayout.value) return
   revealResultAfterSearch = true
   // Re-tapping the current match fires no change event.
-  if ((event.target as HTMLInputElement).value === selectedKey.value) void revealResult()
+  const current = selected.value
+  if (current && (event.target as HTMLInputElement).value === matchId(current.edition, current.key))
+    void revealResult()
 }
 
-async function selectKey(key: string) {
+async function selectMatch(id: string) {
   // A search still pending from typing would replace this choice with the first match.
   onQueryInput.cancel()
-  localeKey.value = key
+  localeKey.value = id
   await search()
   if (revealResultAfterSearch) void revealResult()
 }
 
 const selectedTranslation = computed(() => {
-  const key = selectedKey.value
-  if (!key) return null
-  return { key, source: langFiles.value.en_us?.[key] ?? '', category: getCategoryFromKey(key) }
+  if (!selected.value) return null
+  const { edition, key } = selected.value
+  const files = edition === 'java' ? javaFiles.value : bedrockFiles.value
+  return {
+    edition,
+    key,
+    source: files.en_us?.[key] ?? '',
+    category: getCategoryFromKey(key),
+  }
 })
 
-const displayLanguages = computed(() =>
-  languages
+/** The keys of the same English text in the edition that the selected key is not from. */
+const counterpartKeys = computed(() => {
+  const translation = selectedTranslation.value
+  if (!translation || !compareBedrock.value) return []
+  const files = translation.edition === 'java' ? bedrockFiles.value : javaFiles.value
+  return keysWithSource(files.en_us ?? {}, translation.source)
+})
+
+const displayLanguages = computed(() => {
+  const current = selected.value
+  return languages
     .filter((lang) => selectedLanguages.value.includes(lang.code))
-    .map((lang) => ({ ...lang, text: langFiles.value[lang.code]?.[selectedKey.value] ?? '' })),
-)
+    .map((lang) => ({
+      ...lang,
+      cells: editions.value.map(({ edition, files }) => ({
+        edition,
+        available: edition === 'java' || isInBedrock(lang.code),
+        variants: textVariants(
+          files[lang.code],
+          !current ? [] : current.edition === edition ? [current.key] : counterpartKeys.value,
+        ),
+      })),
+    }))
+})
+
+/** Interface text can share its English with dozens of keys, so only the first few are listed. */
+function summarizeKeys(keys: readonly string[]) {
+  const listed = keys.slice(0, 4).join(', ')
+  return keys.length > 4
+    ? `${listed} ${t('query.counterpart.more', { count: keys.length })}`
+    : listed
+}
 
 /** Names stay within these widths in nearly every language; wider text is a sentence or more. */
 const isLongResult = computed(() => {
   const result = selectedTranslation.value
   if (!result) return false
   return (
-    textWidth(result.source) > 40 || displayLanguages.value.some(({ text }) => textWidth(text) > 50)
+    textWidth(result.source) > 40 ||
+    displayLanguages.value.some(({ cells }) =>
+      cells.some(({ variants }) => variants.some(({ text }) => textWidth(text) > 50)),
+    )
   )
 })
 
@@ -489,23 +613,27 @@ const getCategoryFromKey = (key: string): string => {
 
 const search = async () => {
   const revision = ++searchRevision
-  await ensureLanguages([
+  const needed: LanguageCode[] = [
     'en_us',
     ...selectedLanguages.value,
     ...(queryMode.value === 'translation' ? [queryLanguage.value] : []),
+  ]
+  await Promise.all([
+    ensureLanguages(needed),
+    compareBedrock.value ? ensureBedrockLanguages(needed) : undefined,
   ])
   if (revision !== searchRevision) return
   error.value = ''
 
-  const match = matches.value.find(({ key }) => key === localeKey.value) ?? matches.value[0]
+  const match = matches.value.find(({ id }) => id === localeKey.value) ?? matches.value[0]
   // The expression has run without hanging the page, so a reload can restore it.
   writeStoredValue(regexPreferenceKey, searchOptions.value.regex)
   if (match) {
-    localeKey.value = match.key
-    selectedKey.value = match.key
+    localeKey.value = match.id
+    selected.value = { edition: match.edition, key: match.key }
     return
   }
-  selectedKey.value = ''
+  selected.value = null
   if (!queryContent.value.trim()) error.value = t('query.error.missing_query_content')
   else if (!matcher.value.ok)
     error.value = t('search_options.invalid_regex', { reason: matcher.value.error })
@@ -548,7 +676,7 @@ function debounce<T extends (...args: unknown[]) => unknown>(
 }
 
 const onQueryInput = debounce(() => {
-  selectedKey.value = ''
+  selected.value = null
   error.value = ''
   localeKey.value = ''
 
@@ -563,7 +691,7 @@ watch(
   useFullLanguageFiles,
   () => {
     onQueryInput.cancel()
-    selectedKey.value = ''
+    selected.value = null
     error.value = ''
     localeKey.value = ''
     void search()
@@ -572,6 +700,10 @@ watch(
 )
 
 watch(searchOptions, () => onQueryInput())
+watch(compareBedrock, (value) => {
+  writeStoredValue('verdigloss:query:compareBedrock:v1', value)
+  void search()
+})
 
 watch(
   [queryMode, queryLang, queryContent, localeKey, selectedLanguages, searchOptions],
@@ -591,7 +723,7 @@ watch(
  * so whatever changes the searched text turns the stored option off until `search` has finished.
  */
 watch(
-  [queryMode, queryLang, queryContent, searchOptions, useFullLanguageFiles],
+  [queryMode, queryLang, queryContent, searchOptions, useFullLanguageFiles, compareBedrock],
   () => writeStoredValue(regexPreferenceKey, false),
   { flush: 'sync' },
 )
@@ -801,6 +933,16 @@ onMounted(async () => {
   overflow-wrap: anywhere;
 }
 
+.edition-badge {
+  display: inline-block;
+  margin-inline-end: 0.35rem;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  font: 600 0.75rem/1.4 var(--font-ui);
+}
+
 .main-content {
   min-width: 0;
 }
@@ -862,6 +1004,38 @@ onMounted(async () => {
 .string {
   font-size: 1.6rem;
   line-height: 1.35;
+}
+
+.string > div + div {
+  margin-top: var(--space-3);
+}
+
+.variant-keys,
+.cell-note {
+  display: block;
+  color: var(--muted);
+  font: 0.75rem/1.45 var(--monospace-font);
+}
+
+.cell-note {
+  font: 0.85rem/1.45 var(--font-ui);
+}
+
+.counterpart {
+  display: grid;
+  gap: var(--space-1);
+  margin-top: var(--space-4);
+  color: var(--text-secondary);
+  font-size: 0.875rem;
+}
+
+.counterpart p {
+  margin: 0;
+}
+
+.counterpart code {
+  font-family: var(--monospace-font);
+  overflow-wrap: anywhere;
 }
 
 /* Sentences read better from a common edge, at a size that suits several lines. */
@@ -998,6 +1172,14 @@ onMounted(async () => {
 
   .result-section--long .string {
     font-size: 1.1rem;
+  }
+}
+
+/* Three columns fit without breaking words. */
+@media (max-width: 480px) {
+  .result-section th,
+  .result-section td {
+    padding-inline: 0.4rem;
   }
 }
 

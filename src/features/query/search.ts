@@ -17,3 +17,36 @@ export function searchLanguageFile(
   }
   return found
 }
+
+/**
+ * Lists the keys with the same English text. The editions name their keys differently, so this
+ * is what connects them. Capitalisation counts only if some text matches it exactly.
+ */
+export function keysWithSource(english: LanguageFile, source: string): string[] {
+  const wanted = source.trim()
+  if (!wanted) return []
+  const folded = wanted.toLowerCase()
+  const similar = Object.keys(english).filter(
+    (key) => english[key]!.trim().toLowerCase() === folded,
+  )
+  const exact = similar.filter((key) => english[key]!.trim() === wanted)
+  return exact.length ? exact : similar
+}
+
+export interface TextVariant {
+  text: string
+  keys: string[]
+}
+
+/** Groups keys by their text in one language, leaving out the untranslated ones. */
+export function textVariants(
+  data: LanguageFile | undefined,
+  keys: readonly string[],
+): TextVariant[] {
+  const variants = new Map<string, string[]>()
+  for (const key of keys) {
+    const text = data?.[key]?.trim()
+    if (text) variants.set(text, [...(variants.get(text) ?? []), key])
+  }
+  return [...variants].map(([text, sameText]) => ({ text, keys: sameText }))
+}

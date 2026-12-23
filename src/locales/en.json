@@ -47,16 +47,29 @@
     "title": "Page not found"
   },
   "query": {
+    "compare_bedrock": "Compare with Bedrock Edition",
     "controls": {
       "collapse": "Collapse query controls",
       "expand": "Expand query controls",
       "title": "Query controls"
     },
+    "counterpart": {
+      "keys": "Bedrock Edition keys:",
+      "java_keys": "Java Edition keys:",
+      "more": "({count} in total)",
+      "missing_bedrock": "Bedrock Edition has no string with this English text.",
+      "missing_java": "Java Edition has no string with this English text.",
+      "note": "Bedrock Edition translations come from strings with the same English text. They are for comparison only and are not standard translations.",
+      "unsupported": "Not available in Bedrock Edition"
+    },
+    "editions": {
+      "bedrock": "Bedrock Edition",
+      "java": "Java Edition"
+    },
     "error": {
       "missing_query_content": "Please enter query content",
       "no-matching-translations": "No matching translations found"
     },
-    "java_edition": "Java Edition ",
     "locale_key": "Select a translation key",
     "nav": {
       "dark_mode": "Toggle dark mode",
@@ -77,7 +90,8 @@
     "results": {
       "caption": "Translations for {source}",
       "enter_query": "Enter a query to search translation keys.",
-      "matching": "{count} matching translation key available. | {count} matching translation keys available."
+      "matching": "{count} matching translation key available. | {count} matching translation keys available.",
+      "matching_editions": "{count} matching translation key available, {bedrock} from Bedrock Edition. | {count} matching translation keys available, {bedrock} from Bedrock Edition."
     },
     "select_languages": "Select languages",
     "table": {
