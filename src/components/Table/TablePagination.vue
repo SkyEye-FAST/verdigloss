@@ -60,8 +60,9 @@
         :aria-label="$t('table.pagination.next')"
         @click="emit('update:currentPage', currentPage + 1)"
       >
-        <span>{{ $t('table.pagination.next_short') }}</span
-        ><i-material-symbols-arrow-forward aria-hidden="true" />
+        <span>{{ $t('table.pagination.next_short') }}</span><i-material-symbols-arrow-forward
+          aria-hidden="true"
+        />
       </button>
     </div>
   </nav>
