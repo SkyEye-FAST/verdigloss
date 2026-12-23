@@ -70,6 +70,10 @@ and declares `color-scheme` on the root.
 - Query: the controls form one collapsible row in the band. Below it, the match
   list sits beside the result and keeps its own scroll; on phones it stacks above
   the result.
+- Bedrock Edition: the query page for the other edition, reached by the links at the
+  top of the band, like the colours from the table. A third column holds the Java
+  Edition translations in a quieter colour, for comparison. The query page itself never
+  shows Bedrock Edition translations. The two share what is searched for.
 - Table and colours: dense striped table with a sticky key column, whose edge
   shows once other columns slide beneath it. At 800px and below, each key becomes
   a striped block of language and translation pairs.

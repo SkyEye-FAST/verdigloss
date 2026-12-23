@@ -24,15 +24,15 @@ Verdigloss is a single-page reference desk for searching, comparing, exporting, 
 ## Operating Context
 
 - Used alongside Minecraft Wiki editing, Crowdin, mod/resource-pack localisation workflows, and linguistic or content-creation research on desktop, tablet, and mobile browsers (down to 320px CSS viewport width).
-- Deployed as a static SPA on Vercel (`https://verdigloss.vercel.app/`, `https://mcst.teahouse.team/`, `https://mcst.skyeyefast.top/`) with direct-URL routing for `/`, `/table`, `/table/color`, `/quiz`, and `/quiz/:code`.
+- Deployed as a static SPA on Vercel (`https://verdigloss.vercel.app/`, `https://mcst.teahouse.team/`, `https://mcst.skyeyefast.top/`) with direct-URL routing for `/`, `/bedrock`, `/table`, `/table/color`, `/quiz`, and `/quiz/:code`.
 - User preferences (selected languages, filtered vs. full language files toggle, theme preference, and translation font toggle) are stored locally in the browser; no accounts or server-side storage exist.
 
 ## Capabilities and Constraints
 
 - **Confirmed capabilities:**
   - **Query (`/`):** Search by English source string, translation key, or target-language translation across every in-game language (listed in `src/assets/mc_lang/languages.json`; 17 featured languages come first), with a shared saved preference to switch between filtered `valid/` and complete `full/` language files.
-  - **Search options (`/` and `/table`):** Match case, match whole word (in any script), and regular expressions, with an explanation when an expression is invalid.
-  - **Bedrock Edition comparison (`/`):** An opt-in, saved preference that shows Bedrock Edition translations in their own labelled column, paired by identical English text, and adds marked Bedrock Edition matches to the search. They are a reference, never presented as standard translations.
+  - **Search options (`/`, `/bedrock` and `/table`):** Match case, match whole word (in any script), and regular expressions, with an explanation when an expression is invalid.
+  - **Bedrock Edition (`/bedrock`):** The same query for Bedrock Edition translations, on a page of its own. Each translation is shown next to the Java Edition standard ones with identical English text. Bedrock Edition translations are never presented as standard, and no other page shows them.
   - **Table (`/table`):** Multi-language column comparison, filtering, pagination or full-table display, and client-side export (current page or all filtered rows) in CSV, TSV, JSON, XML, and lazily loaded XLSX.
   - **Colour Table (`/table/color`):** Minecraft dye and colour translation reference with current and legacy dye icons, plus toggles for Korean mixed script and Vietnamese Chữ Nôm variants.
   - **Quiz (`/quiz`, `/quiz/:code`):** Target-language mastery practice in the featured languages (using `valid/` entries that are non-empty and differ from English; minimum 10 eligible questions) with hints, character-level feedback, difficulty ratings, timer mode, summaries, and deterministic shareable `v1.<id>...` quiz codes.
@@ -71,6 +71,6 @@ Verdigloss is a single-page reference desk for searching, comparing, exporting, 
 
 ## Accessibility & Inclusion
 
-- Automated Playwright + `@axe-core/playwright` zero-violation checks run in CI across core routes (`/`, `/table`, `/table/color`, `/quiz`, `/not-a-route`), including 320px CSS viewport reflow with zero page-level horizontal overflow (`e2e/accessibility.spec.ts`).
+- Automated Playwright + `@axe-core/playwright` zero-violation checks run in CI across core routes (`/`, `/bedrock`, `/table`, `/table/color`, `/quiz`, `/not-a-route`), including 320px CSS viewport reflow with zero page-level horizontal overflow (`e2e/accessibility.spec.ts`).
 - Must maintain skip-to-main navigation, focus restoration on route transitions and dismissible popovers, visible `:focus-visible` outlines, semantic landmarks and tables (`caption`, `scope`), `prefers-reduced-motion` compliance, polite live announcements for query counts/exports/copy/validation, and colour-independent quiz character state indicators.
 - Interface localised in `en`, `zh-CN`, and `zh-TW`, with accurate `htmlLang` attributes and text direction across all Minecraft translation languages (`src/data/languages.ts`).

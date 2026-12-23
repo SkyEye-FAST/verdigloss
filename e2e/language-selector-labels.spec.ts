@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { resetBrowserState } from './helpers'
 
-for (const route of ['/', '/table']) {
+for (const route of ['/', '/bedrock', '/table']) {
   test(`language selection supports label text, codes, and keyboard on ${route}`, async ({
     page,
   }) => {

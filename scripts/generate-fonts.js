@@ -201,7 +201,7 @@ async function describeFonts() {
       { family: `${name} Web Base`, weight: 400, id },
       { family: `${name} Web Extra`, weight: 400, id: `${id}-extra` },
     )
-    // Apart from the rest, because most readers never open the Bedrock Edition comparison.
+    // Apart from the rest, because most readers never open the Bedrock Edition page.
     if (text.bedrock) {
       files.push({
         ...shared,

@@ -1,7 +1,6 @@
 import { computed, ref, shallowRef, watch } from 'vue'
 import type { LanguageCode } from '@/data/languages'
 import {
-  isInBedrock,
   loadLanguages,
   type Edition,
   type LanguageFile,
@@ -28,9 +27,7 @@ export function useTranslationData(edition: Edition = 'java') {
   )
 
   async function ensureLanguages(codes: readonly LanguageCode[]) {
-    const missing = codes.filter(
-      (code) => !files.value[code] && (edition === 'java' || isInBedrock(code)),
-    )
+    const missing = codes.filter((code) => !files.value[code])
     if (!missing.length) return
     const revision = generation
     const loaded = await loadLanguages(missing, source.value, edition)

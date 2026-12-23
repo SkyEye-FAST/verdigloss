@@ -15,6 +15,13 @@ const routes: RouteRecordRaw[] = [
     meta: { titleKey: 'query.title', fallbackTitle: 'Translation query' },
   },
   {
+    path: '/bedrock',
+    name: 'bedrock',
+    component: () => import('@/components/TranslationQuery.vue'),
+    props: { edition: 'bedrock' },
+    meta: { titleKey: 'bedrock.title', fallbackTitle: 'Bedrock Edition translations' },
+  },
+  {
     path: '/table',
     name: 'table',
     component: () => import('@/components/TranslationTable.vue'),

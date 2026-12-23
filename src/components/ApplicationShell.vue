@@ -6,7 +6,11 @@
         >Verdigloss</router-link
       >
       <nav class="primary-nav" :aria-label="$t('app.primary_navigation')">
-        <router-link to="/" class="primary-nav__link interactive-control"
+        <router-link
+          to="/"
+          class="primary-nav__link interactive-control"
+          :class="{ 'is-active': isQueryRoute }"
+          :aria-current="isQueryRoute ? 'page' : undefined"
           ><i-material-symbols-manage-search aria-hidden="true" /><span>{{
             $t('app.nav.query')
           }}</span></router-link
@@ -68,7 +72,11 @@
       </router-view>
     </main>
     <nav class="mobile-nav" :aria-label="$t('app.primary_navigation')">
-      <router-link to="/" class="mobile-nav__link interactive-control"
+      <router-link
+        to="/"
+        class="mobile-nav__link interactive-control"
+        :class="{ 'is-active': isQueryRoute }"
+        :aria-current="isQueryRoute ? 'page' : undefined"
         ><i-material-symbols-manage-search aria-hidden="true" /><span>{{
           $t('app.nav.query')
         }}</span></router-link
@@ -101,6 +109,7 @@ import { useTranslationFont } from '@/composables/useTranslationFont'
 
 const { t } = useI18n()
 const route = useRoute()
+const isQueryRoute = computed(() => route.path === '/' || route.path === '/bedrock')
 const mainContent = ref<HTMLElement | null>(null)
 const hasRenderedRoute = ref(false)
 const handleRouteMounted = () => {

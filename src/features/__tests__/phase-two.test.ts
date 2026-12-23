@@ -138,6 +138,9 @@ describe('phase-two data boundaries', () => {
     expect(documentTitleFor(table.meta)).toContain('Translation')
     i18n.global.locale.value = 'zh-CN'
     expect(documentTitleFor(table.meta)).toContain('标准译名表')
+    expect(documentTitleFor(router.resolve('/bedrock').meta)).toBe(
+      'Minecraft 基岩版译文 - Verdigloss',
+    )
     expect(documentTitleFor(router.resolve('/does-not-exist').meta)).toBe('找不到页面 - Verdigloss')
     i18n.global.locale.value = 'en'
     expect(documentTitleFor(router.resolve('/does-not-exist').meta)).toBe(

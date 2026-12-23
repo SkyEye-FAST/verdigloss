@@ -24,7 +24,7 @@ You can use Verdigloss at the following links:
 
 - [x] Search by English source text, translation key, or any language available in the game
 - [x] Match case, match whole words, or use regular expressions on the query and table pages
-- [x] Compare with Bedrock Edition translations, labelled as such, next to the Java Edition ones
+- [x] Search Bedrock Edition translations on a page of their own, compared with the Java Edition standard translations
 - [x] Switch query and table pages between filtered and full language files with a shared, saved preference
 - [x] Compare selected language columns, filter results, paginate, and export CSV, TSV, JSON, XML, or XLSX
 - [x] Shareable, versioned quiz codes with legacy-code compatibility
@@ -109,7 +109,7 @@ Every translation is shown in a serif or sans-serif font made for its script: No
 
 The `src/assets/mc_lang` submodule tracks the `all-languages` branch of [mc_lang](https://github.com/SkyEye-FAST/mc_lang), which holds every in-game language. Its `languages.json` drives the language list, so languages added to the game appear without code changes. Query and table pages use filtered `valid/` files by default; enable **Use full language files** on either page to search, compare, and export all entries from `full/`. The preference is shared between both pages and saved in the browser. The quiz uses `valid/` and offers only the featured languages in `src/data/languages.ts`. `src/assets/data/quiz-id-map.json` maps every filtered English translation key to a deterministic, collision-checked seven-character base-62 ID.
 
-The `src/assets/mcbe_lang` submodule tracks the `all-languages` branch of [mcbe-chinese-patch](https://github.com/SkyEye-FAST/mcbe-chinese-patch), which holds the original text of the latest Bedrock Edition release in its 29 languages, laid out in `valid/` and `full/` in the same way. The files load only when **Compare with Bedrock Edition** is on. The editions name their keys differently, so strings are paired by identical English text; the query then also searches Bedrock Edition and marks its matches. `src/data/bedrock-languages.ts` maps the Bedrock Edition language names to the Java Edition codes.
+The `src/assets/mcbe_lang` submodule tracks the `all-languages` branch of [mcbe-chinese-patch](https://github.com/SkyEye-FAST/mcbe-chinese-patch), which holds the original text of the latest Bedrock Edition release in its 29 languages, laid out in `valid/` and `full/` in the same way. Only the Bedrock Edition page, `/bedrock`, uses them; the other pages hold Java Edition translations alone. The editions name their keys differently, so that page finds the Java Edition translations to compare with by identical English text. `src/data/bedrock-languages.ts` maps the Bedrock Edition language names to the Java Edition codes.
 
 New links use `v1.<id>.<id>...`. They can be decoded without random state; legacy 30-character links continue to use the preserved legacy map where available. A quiz question is eligible only when its target-language value is non-empty and differs from English.
 
@@ -133,7 +133,7 @@ pnpm test:e2e
 
 The scheduled **Update language data** workflow can also be run manually. It updates both submodules, regenerates the fonts and the quiz map, runs the complete validation sequence, then commits and pushes the changed language data directly to `master`. If the language data is already current, it exits without creating a commit.
 
-Vercel serves the Vite SPA via `vercel.json`; application routes such as `/table`, `/table/color`, `/quiz`, and `/quiz/:code` are safe to open directly or refresh. No service worker is installed because offline behavior is not implemented or tested.
+Vercel serves the Vite SPA via `vercel.json`; application routes such as `/bedrock`, `/table`, `/table/color`, `/quiz`, and `/quiz/:code` are safe to open directly or refresh. No service worker is installed because offline behavior is not implemented or tested.
 
 ### Accessibility and contribution checks
 

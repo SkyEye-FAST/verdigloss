@@ -23,7 +23,7 @@ test('supports skip navigation and restores focus after route changes', async ({
   await expect(page).toHaveURL(/\/table$/)
   await expect(page.getByRole('main')).toBeFocused()
 
-  for (const path of ['/', '/table', '/table/color', '/quiz', '/not-a-route']) {
+  for (const path of ['/', '/bedrock', '/table', '/table/color', '/quiz', '/not-a-route']) {
     await page.goto(path)
     await expect(page.locator('main')).toHaveCount(1)
     await expect(page.locator('#main-content h1')).toHaveCount(1)
@@ -68,7 +68,7 @@ test('reflows every primary route at a 320px CSS viewport', async ({ page }, tes
   test.skip(testInfo.project.name !== 'desktop')
   await page.setViewportSize({ width: 320, height: 800 })
 
-  for (const path of ['/', '/table', '/table/color', '/quiz']) {
+  for (const path of ['/', '/bedrock', '/table', '/table/color', '/quiz']) {
     await page.goto(path)
     await expectNoPageOverflow(page)
     await expectNoA11yViolations(page)

@@ -25,6 +25,17 @@
       "use_system": "Follow system theme"
     }
   },
+  "bedrock": {
+    "caption": "Bedrock Edition translations for {source}, compared with Java Edition",
+    "java_keys": "Java Edition keys used for comparison:",
+    "java_translation": "Java Edition (standard)",
+    "missing_java": "No Java Edition string with the same English text was found.",
+    "more": "({count} in total)",
+    "note": "Bedrock Edition translations are not standard translations. The Java Edition ones come from strings with the same English text.",
+    "title": "Minecraft Bedrock Edition Translations",
+    "translation": "Bedrock Edition",
+    "versions": "Bedrock Edition {bedrock}, compared with Java Edition {java}"
+  },
   "error_boundary": {
     "description": "Verdigloss could not load this view. Try again, or return to the translation query.",
     "retry": "Try again",
@@ -47,29 +58,16 @@
     "title": "Page not found"
   },
   "query": {
-    "compare_bedrock": "Compare with Bedrock Edition",
     "controls": {
       "collapse": "Collapse query controls",
       "expand": "Expand query controls",
       "title": "Query controls"
     },
-    "counterpart": {
-      "keys": "Bedrock Edition keys:",
-      "java_keys": "Java Edition keys:",
-      "more": "({count} in total)",
-      "missing_bedrock": "Bedrock Edition has no string with this English text.",
-      "missing_java": "Java Edition has no string with this English text.",
-      "note": "Bedrock Edition translations come from strings with the same English text. They are for comparison only and are not standard translations.",
-      "unsupported": "Not available in Bedrock Edition"
-    },
-    "editions": {
-      "bedrock": "Bedrock Edition",
-      "java": "Java Edition"
-    },
     "error": {
       "missing_query_content": "Please enter query content",
       "no-matching-translations": "No matching translations found"
     },
+    "java_edition": "Java Edition ",
     "locale_key": "Select a translation key",
     "nav": {
       "dark_mode": "Toggle dark mode",
@@ -90,8 +88,12 @@
     "results": {
       "caption": "Translations for {source}",
       "enter_query": "Enter a query to search translation keys.",
-      "matching": "{count} matching translation key available. | {count} matching translation keys available.",
-      "matching_editions": "{count} matching translation key available, {bedrock} from Bedrock Edition. | {count} matching translation keys available, {bedrock} from Bedrock Edition."
+      "matching": "{count} matching translation key available. | {count} matching translation keys available."
+    },
+    "sections": {
+      "bedrock": "Bedrock Edition",
+      "java": "Java Edition (standard)",
+      "label": "Editions"
     },
     "select_languages": "Select languages",
     "table": {

@@ -25,6 +25,17 @@
       "use_system": "跟隨系統主題"
     }
   },
+  "bedrock": {
+    "caption": "{source} 的基岩版譯文，與Java版標準譯名對照",
+    "java_keys": "用於對照的Java版鍵名：",
+    "java_translation": "Java版標準譯名",
+    "missing_java": "找不到英文原文與此相同的Java版字串。",
+    "more": "等 {count} 個",
+    "note": "基岩版譯文不是標準譯名。Java版譯名取自英文原文相同的字串。",
+    "title": "Minecraft 基岩版譯文",
+    "translation": "基岩版譯文",
+    "versions": "基岩版 {bedrock}，對照Java版 {java}"
+  },
   "error_boundary": {
     "description": "Verdigloss 無法載入此檢視。請重試，或返回譯名查詢頁面。",
     "retry": "重試",
@@ -47,29 +58,16 @@
     "title": "找不到頁面"
   },
   "query": {
-    "compare_bedrock": "對照基岩版譯文",
     "controls": {
       "collapse": "收合查詢控制項",
       "expand": "展開查詢控制項",
       "title": "查詢控制項"
     },
-    "counterpart": {
-      "keys": "基岩版鍵名：",
-      "java_keys": "Java版鍵名：",
-      "more": "等 {count} 個",
-      "missing_bedrock": "基岩版沒有英文原文與此相同的字串。",
-      "missing_java": "Java版沒有英文原文與此相同的字串。",
-      "note": "基岩版譯文取自英文原文相同的字串，僅供對照，不是標準譯名。",
-      "unsupported": "基岩版不支援此語言"
-    },
-    "editions": {
-      "bedrock": "基岩版",
-      "java": "Java版"
-    },
     "error": {
       "missing_query_content": "請輸入查詢內容",
       "no-matching-translations": "找不到符合的譯名"
     },
+    "java_edition": "Java版 ",
     "locale_key": "選擇本地化鍵名",
     "nav": {
       "dark_mode": "切換深色模式",
@@ -90,8 +88,12 @@
     "results": {
       "caption": "{source} 的譯名",
       "enter_query": "輸入查詢內容以搜尋本地化鍵名。",
-      "matching": "有 {count} 個符合的本地化鍵名。",
-      "matching_editions": "有 {count} 個符合的本地化鍵名，其中 {bedrock} 個來自基岩版。"
+      "matching": "有 {count} 個符合的本地化鍵名。"
+    },
+    "sections": {
+      "bedrock": "基岩版譯文",
+      "java": "Java版標準譯名",
+      "label": "遊戲版本"
     },
     "select_languages": "選擇語言",
     "table": {
