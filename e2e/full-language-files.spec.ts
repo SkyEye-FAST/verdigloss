@@ -30,6 +30,8 @@ test('switches query and table data together, persists the choice, and exports f
   const exported = await fs.readFile((await download.path())!, 'utf8')
   expect(exported).toContain('gui.done')
   expect(exported).toContain('Done')
+  // Opening the export menu can scroll the search field partly under the sticky header.
+  await page.evaluate(() => window.scrollTo(0, 0))
   await expectNoPageOverflow(page)
   await expectNoA11yViolations(page)
 
